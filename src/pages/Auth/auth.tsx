@@ -59,7 +59,7 @@ export default function Login(props: { component: 'login' | 'otp' | 'forgotPassw
         const loggedInUser = sessionStorage.getItem("loggedInUser");
 
         if (accessToken && refreshToken && loggedInUser) {
-            navigate("/employee-dashboard");
+            navigate("/dashboard");
         }
     }, [navigate]);
 

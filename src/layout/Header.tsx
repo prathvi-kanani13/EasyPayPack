@@ -13,10 +13,8 @@ import { useTheme } from "@/providers/ThemeProvider";
 import UserSettings from "@/components/layout/UserSettings"
 
 export default function Header() {
-  const isMobile = window.innerWidth < 768;
-
   const { theme, setTheme } = useTheme()
-  const { open, toggleSidebar } = useSidebar();
+  const { open, isMobile, toggleSidebar } = useSidebar();
   const navigate = useNavigate();
 
   const [query, setQuery] = useState<string>("");
@@ -35,10 +33,14 @@ export default function Header() {
     return Object.keys(searchRoutes).filter((key) => regex.test(key));
   }, [query]);
 
-  const [searchEl, setSearchEl] = useState<'icon' | 'field'>(isMobile ? 'icon' : 'field');
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const searchEl: 'icon' | 'field' = !isMobile || mobileSearchOpen ? 'field' : 'icon';
+
   const openSearch = () => {
-    setSearchEl('field');
-    inputRef.current?.focus();
+    setMobileSearchOpen(true);
+    setTimeout(() => {
+      inputRef.current?.focus();
+    }, 0);
   };
 
   // ctrl + k listener
@@ -62,7 +64,9 @@ export default function Header() {
   const closeSearch = () => {
     setQuery('');
     setShowDropdown(false);
-    setSearchEl('icon');
+    if (isMobile) {
+      setMobileSearchOpen(false);
+    }
   };
 
   const handleThemeChange = (value: "light" | "dark") => {
@@ -72,23 +76,32 @@ export default function Header() {
   return (
     <header className="fixed top-0 flex items-center justify-between w-full h-14 bg-white dark:bg-background dark:border-b dark:border-border gap-2 px-2 md:pl-14 shadow-sm z-40">
       <div className="flex items-center gap-2 lg:gap-4">
-        {isMobile && <Button
-          size='icon'
-          variant='ghost'
-          onClick={toggleSidebar}
-        >
-          <Menu />
-        </Button>}
+        {isMobile && (
+          <RenderWithTooltip
+            onlyOnOverflow={false}
+            side="bottom"
+            content={open ? "Close Sidebar" : "Open Sidebar"}
+            trigger={
+              <Button
+                size='icon'
+                variant='ghost'
+                onClick={toggleSidebar}
+              >
+                <Menu />
+              </Button>
+            }
+          />
+        )}
 
         {/* logo */}
-        {!(searchEl === 'field' && window.innerWidth < 640) && (
+        {!(searchEl === 'field' && isMobile) && (
           <div>
             {
               theme === 'light' ? <img
                 src={logo}
                 alt="EasyPayPack"
                 className="w-30 h-auto cursor-pointer z-49"
-                onClick={() => navigate("/employee-dashboard")}
+                onClick={() => navigate("/dashboard")}
               /> : <div className="w-30 h-12 cursor-pointer"
                 onClick={() => {
                   navigate('/dashboard')
@@ -116,15 +129,7 @@ export default function Header() {
         )}
       </div>
 
-      <div className={`flex items-center flex-1 gap-2 ${open ? 'pl-20' : ''}`}>
-        {(open && !isMobile) && <Button
-          size='icon'
-          variant='ghost'
-          onClick={toggleSidebar}
-        >
-          <Menu />
-        </Button>}
-
+      <div className={`flex items-center flex-1 gap-2 ${open && !isMobile ? 'pl-20' : ''}`}>
         {/* search bar and suggestions */}
         {
           searchEl === 'field' && <div className="relative flex flex-1 min-w-0 max-w-100">
@@ -145,6 +150,15 @@ export default function Header() {
                   }}
                   onBlur={() => {
                     setShowDropdown(false);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && filtered.length > 0 && searchRoutes) {
+                      e.preventDefault();
+                      navigate(searchRoutes[filtered[0]]);
+                      closeSearch();
+                    } else if (e.key === "Escape") {
+                      closeSearch();
+                    }
                   }}
                   className="text-sm w-full h-auto border-gray-200 dark:border-border"
                   autoComplete='off'
@@ -168,7 +182,7 @@ export default function Header() {
             </ButtonGroup>
 
             {showDropdown && filtered.length > 0 && searchRoutes && (
-              <div className="absolute top-[calc(100%-6px)] left-0 w-full bg-white dark:bg-popover border border-gray-200 dark:border-border rounded-b-md shadow-md pt-2">
+              <div className="absolute top-[calc(100%-6px)] left-0 w-full max-h-72 overflow-y-auto z-50 bg-white dark:bg-popover border border-gray-200 dark:border-border rounded-b-md shadow-md pt-2">
                 {filtered.map((item) => (
                   <div
                     key={item}

@@ -58,4 +58,10 @@ export const routes: RouteItem[] = [
   { route: "/salary-head/master", category: 'master', code: 'SHM001', name: 'Salary Head Master' },
   { route: "/salary-head/add", category: 'master', code: 'SHA001', name: 'Add Salary Head' },
   { route: "/salary-head/edit/:id", category: 'master', code: 'SHE001', name: 'Edit Salary Head' },
+
+  // PTAX Routes
+  { route: "/ptax/master", category: 'master', code: 'PTM001', name: 'PTAX Master' },
+  { route: "/ptax/add", category: 'master', code: 'PTA001', name: 'Add PTAX Configuration' },
+  { route: "/ptax/edit/:id", category: 'master', code: 'PTE001', name: 'Edit PTAX Configuration' },
+  { route: "/ptax/view/:id", category: 'master', code: 'PTV001', name: 'View PTAX Configuration' },
 ];

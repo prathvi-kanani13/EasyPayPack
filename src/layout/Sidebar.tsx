@@ -1,23 +1,23 @@
 import { useEffect, useState, useRef } from "react"
-import { Menu, Home } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
-import { Link, useNavigate, useLocation } from "react-router-dom"
+import { Link, useNavigate, useLocation, matchPath } from "react-router-dom"
 
 import {
   LayoutDashboard,
   Database,
-  ArrowRightLeft,
-  BarChart3,
-  MoreHorizontal,
-  Wallet,
-  Calendar,
-  TrendingUp,
-  Gift,
-  Lock,
-  Calculator,
-  UserPlus,
-  MapPin,
-  Clock,
+  // ArrowRightLeft,
+  // BarChart3,
+  // MoreHorizontal,
+  // Wallet,
+  // Calendar,
+  // TrendingUp,
+  // Gift,
+  // Lock,
+  // Calculator,
+  // UserPlus,
+  // MapPin,
+  // Clock,
   Mail,
   LogOut,
   type LucideIcon
@@ -36,26 +36,37 @@ type TSidebarItems = {
 }
 
 export default function SidebarComponent() {
-  const isMobile = window.innerWidth < 768;
-
   const navigate = useNavigate();
   const location = useLocation();
-  const { open, setOpen, openMobile, setOpenMobile, toggleSidebar } = useSidebar()
+  const { open, setOpen, openMobile, setOpenMobile, isMobile, toggleSidebar } = useSidebar()
 
+  const setOpenRef = useRef(setOpen);
+  const setOpenMobileRef = useRef(setOpenMobile);
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth >= 768) {
-        setOpenMobile(false);
-      } else {
-        setOpen(false);
-      }
-    };
-    handleResize();
+    setOpenRef.current = setOpen;
+    setOpenMobileRef.current = setOpenMobile;
+  });
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const prevIsMobileRef = useRef(isMobile);
+  useEffect(() => {
+    if (isMobile) {
+      setOpenRef.current(false);
+      setOpenMobileRef.current(false);
+    } else {
+      setOpenMobileRef.current(false);
+      if (prevIsMobileRef.current) {
+        setOpenRef.current(true);
+      }
+    }
+    prevIsMobileRef.current = isMobile;
+  }, [isMobile]);
+
+  const closeMobileSidebar = () => {
+    if (isMobile) {
+      setOpen(false);
+      setOpenMobile(false);
+    }
+  };
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const [showTopShadow, setShowTopShadow] = useState(false);
@@ -90,23 +101,52 @@ export default function SidebarComponent() {
   }, [open, openMobile]);
 
   const sidebarItems: TSidebarItems[] = [
-    { label: "EasyPayPack", icon: Home, href: "/screens" },
+    // { label: "EasyPayPack", icon: Home, href: "/screens" },
     { label: "Dashboard", icon: LayoutDashboard, href: "/dashboard" },
-    { label: "Master", icon: Database, href: "/master", subRoutes: ['/employee/master', '/employee/add', '/grade-designation/master', '/grade-designation/slab-list'] },
-    { label: "Transaction", icon: ArrowRightLeft, href: "/transaction" },
-    { label: "Report", icon: BarChart3, href: "/report" },
-    { label: "Other", icon: MoreHorizontal, href: "/other" },
-    { label: "Salary Process", icon: Wallet, href: "/salary-process" },
-    { label: "Leave Management", icon: Calendar, href: "/leave-management" },
-    { label: "DA Increment Process", icon: TrendingUp, href: "/da-increment" },
-    { label: "Bonus Process", icon: Gift, href: "/bonus-process" },
-    { label: "Closing Process", icon: Lock, href: "/closing-process" },
-    { label: "Income Tax", icon: Calculator, href: "/income-tax" },
-    { label: "Pre-onboarding", icon: UserPlus, href: "/pre-onboarding" },
-    { label: "Conveyance", icon: MapPin, href: "/conveyance" },
-    { label: "Probation Management", icon: Clock, href: "/probation-management" },
-    { label: "Resignation / Notice Period", icon: LogOut, href: "/notice-period/resignation" },
-    { label: "Letter Management", icon: Mail, href: "/letter-management", subRoutes: ['/letter/generate', '/letter/editor', '/signature/add', '/signature/list'] },
+    {
+      label: "Master",
+      icon: Database,
+      href: "/master",
+      subRoutes: [
+        '/employee/master',
+        '/employee/add',
+        '/grade-designation/master',
+        '/grade-designation/slab-list',
+        '/grade-designation/slab-salary',
+        '/salary-head/master',
+        '/salary-head/add',
+        '/salary-head/edit/:id',
+        '/ptax/master',
+        '/ptax/add',
+        '/ptax/edit/:id',
+        '/ptax/view/:id',
+      ],
+    },
+    // { label: "Transaction", icon: ArrowRightLeft, href: "/transaction" },
+    // { label: "Report", icon: BarChart3, href: "/report" },
+    // { label: "Other", icon: MoreHorizontal, href: "/other" },
+    // { label: "Salary Process", icon: Wallet, href: "/salary-process" },
+    // { label: "Leave Management", icon: Calendar, href: "/leave-management" },
+    // { label: "DA Increment Process", icon: TrendingUp, href: "/da-increment" },
+    // { label: "Bonus Process", icon: Gift, href: "/bonus-process" },
+    // { label: "Closing Process", icon: Lock, href: "/closing-process" },
+    // { label: "Income Tax", icon: Calculator, href: "/income-tax" },
+    // { label: "Pre-onboarding", icon: UserPlus, href: "/pre-onboarding" },
+    // { label: "Conveyance", icon: MapPin, href: "/conveyance" },
+    // { label: "Probation Management", icon: Clock, href: "/probation-management" },
+    // { label: "Resignation / Notice Period", icon: LogOut, href: "/notice-period/resignation" },
+    {
+      label: "Letter Management",
+      icon: Mail,
+      href: "/letter-management",
+      subRoutes: [
+        '/letter/generate',
+        '/letter/editor',
+        '/letter/preview',
+        '/signature/add',
+        '/signature/list',
+      ],
+    },
   ];
 
   const renderSidebarItems = () => {
@@ -114,7 +154,9 @@ export default function SidebarComponent() {
       <SidebarGroup className="p-0">
         <SidebarMenu className={open || openMobile ? 'gap-1' : 'gap-0'}>
           {sidebarItems.map((item, subIdx) => {
-            const isActive = [item.href, ...(item?.subRoutes ?? [])].includes(location.pathname);
+            const isActive = [item.href, ...(item?.subRoutes ?? [])].some((route) =>
+              Boolean(matchPath({ path: route, end: true }, location.pathname))
+            );
             return (
               <SidebarMenuItem key={subIdx}>
                 {
@@ -123,16 +165,14 @@ export default function SidebarComponent() {
                       asChild
                       isActive={isActive}
                       className={`text-md font-medium h-auto py-0 text-white active:bg-black/20 active:text-white transition-all duration-200 ease-in-out cursor-pointer ${isActive
-                        ? "bg-white text-theme rounded-sm active:bg-white active:text-theme"
+                        ? "bg-white text-theme rounded-sm data-[active=true]:bg-white data-[active=true]:text-theme hover:bg-white hover:text-theme active:bg-white active:text-theme"
                         : `my-0 ${(open || openMobile) ? '' : 'hover:my-1.5'} hover:bg-black/20 hover:text-white hover:rounded-sm`
                         }`}
                     >
                       <Link
                         key={item.href}
                         to={item.href}
-                        onClick={() => {
-                          setOpenMobile(false)
-                        }}
+                        onClick={closeMobileSidebar}
                         className={`flex w-full items-center gap-3 text-sm font-medium py-1.5 ${open ? 'px-1' : ''} leading-relaxed transition-colors`}
                       >
                         {/* Indicator bar */}
@@ -151,13 +191,14 @@ export default function SidebarComponent() {
                           asChild
                           isActive={isActive}
                           className={`text-md font-medium text-white active:bg-black/20 active:text-white cursor-pointer ${isActive
-                            ? "bg-white text-theme rounded-sm active:bg-white active:text-theme my-1"
+                            ? "bg-white text-theme rounded-sm data-[active=true]:bg-white data-[active=true]:text-theme hover:bg-white hover:text-theme active:bg-white active:text-theme my-1"
                             : `my-0 hover:bg-black/20 hover:text-white hover:rounded-sm`
                             }`}
                         >
                           <Link
                             key={item.href}
                             to={item.href}
+                            onClick={closeMobileSidebar}
                             className="flex w-full items-center justify-center text-sm font-medium py-1.5 leading-relaxed transition-colors"
                           >
                             {/* Indicator bar */}
@@ -179,49 +220,64 @@ export default function SidebarComponent() {
   return (
     <Sidebar collapsible="icon" className="cursor-pointer h-full flex shrink-0 border-r-0 z-41 selection:bg-white selection:text-theme">
       <div className="flex flex-col h-full bg-linear-to-r from-theme to-theme-secondary">
-        <SidebarHeader className={`flex flex-row items-center ${isMobile ? 'justify-between' : 'justify-start'} p-2`}>
+        <SidebarHeader className={`flex flex-row items-center ${(open || openMobile) ? 'justify-between gap-2' : 'justify-center'} p-2`}>
           {(open || openMobile) ? (
-            <div className="w-114 h-18 cursor-pointer"
-              onClick={() => {
-                navigate('/dashboard')
-              }}
-            >
-              <div
-                className="bg-white w-full h-full"
-                style={{
-                  maskImage: `url(${logo})`,
-                  WebkitMaskImage: `url(${logo})`,
-
-                  maskSize: 'cover',
-                  WebkitMaskSize: 'cover',
-
-                  maskRepeat: 'no-repeat',
-                  WebkitMaskRepeat: 'no-repeat',
-
-                  maskPosition: 'center',
-                  WebkitMaskPosition: 'center',
+            <>
+              <div className="flex-1 min-w-0 h-18 cursor-pointer"
+                onClick={() => {
+                  closeMobileSidebar();
+                  navigate('/dashboard');
                 }}
+              >
+                <div
+                  className="bg-white w-full h-full"
+                  style={{
+                    maskImage: `url(${logo})`,
+                    WebkitMaskImage: `url(${logo})`,
+
+                    maskSize: 'cover',
+                    WebkitMaskSize: 'cover',
+
+                    maskRepeat: 'no-repeat',
+                    WebkitMaskRepeat: 'no-repeat',
+
+                    maskPosition: 'center',
+                    WebkitMaskPosition: 'center',
+                  }}
+                />
+              </div>
+              <RenderWithTooltip
+                side="right"
+                onlyOnOverflow={false}
+                content="Close Sidebar"
+                trigger={
+                  <Button
+                    variant="ghost"
+                    size="icon-sm"
+                    onClick={toggleSidebar}
+                    className="shrink-0 rounded-sm cursor-pointer text-white hover:bg-white! hover:text-theme!"
+                  >
+                    <ChevronLeft />
+                  </Button>
+                }
               />
-            </div>
+            </>
           ) : (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={toggleSidebar}
-              className="rounded-sm cursor-pointer text-white hover:bg-white! hover:text-theme!"
-            >
-              <Menu />
-            </Button>
-          )}
-          {(isMobile && openMobile) && (
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={toggleSidebar}
-              className="rounded-sm cursor-pointer text-white hover:bg-white! hover:text-theme!"
-            >
-              <Menu />
-            </Button>
+            <RenderWithTooltip
+              side="right"
+              onlyOnOverflow={false}
+              content="Open Sidebar"
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={toggleSidebar}
+                  className="rounded-sm cursor-pointer text-white hover:bg-white! hover:text-theme!"
+                >
+                  <ChevronRight />
+                </Button>
+              }
+            />
           )}
         </SidebarHeader>
         <SidebarContent className={`pl-2 cursor-default transition-all ease-in-out duration-200 overflow-hidden relative`}>
@@ -241,16 +297,34 @@ export default function SidebarComponent() {
           <SidebarMenu>
             {/* This is what shows in icon-collapsed mode */}
             <SidebarMenuItem className="flex flex-col gap-1">
-              <SidebarMenuButton
-                tooltip="Log out"
-                onClick={() => {
-                  setOpenMobile(false);
-                  navigate("/login");
-                }}
-                className="cursor-pointer text-md font-medium text-white hover:bg-black/20! hover:text-white! gap-3"
-              >
-                <LogOut /> Log out
-              </SidebarMenuButton>
+              {(open || openMobile) ? (
+                <SidebarMenuButton
+                  onClick={() => {
+                    closeMobileSidebar();
+                    navigate("/login");
+                  }}
+                  className="cursor-pointer text-md font-medium text-white hover:bg-black/20! hover:text-white! gap-3"
+                >
+                  <LogOut /> Log out
+                </SidebarMenuButton>
+              ) : (
+                <RenderWithTooltip
+                  side="right"
+                  onlyOnOverflow={false}
+                  content="Log out"
+                  trigger={
+                    <SidebarMenuButton
+                      onClick={() => {
+                        closeMobileSidebar();
+                        navigate("/login");
+                      }}
+                      className="cursor-pointer justify-center text-md font-medium text-white hover:bg-black/20! hover:text-white!"
+                    >
+                      <LogOut />
+                    </SidebarMenuButton>
+                  }
+                />
+              )}
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>

@@ -48,8 +48,9 @@ const RenderWithTooltip = React.forwardRef<
                             (ref as React.MutableRefObject<HTMLElement | null>).current = node;
                         }
 
-                        // Propagate to the original ref of the trigger
-                        const originalRef = trigger.ref;
+                        // Propagate to the original ref of the trigger (React 19 stores ref in props)
+                        const triggerProps = trigger.props as { ref?: React.Ref<HTMLElement> };
+                        const originalRef = triggerProps?.ref;
                         if (typeof originalRef === 'function') {
                             originalRef(node);
                         } else if (originalRef && typeof originalRef === 'object' && 'current' in originalRef) {

@@ -48,6 +48,8 @@ export default function UserSettings() {
     return (
         <DropdownMenu open={open} onOpenChange={setOpen}>
             <RenderWithTooltip
+                onlyOnOverflow={false}
+                side="bottom"
                 trigger={
                     <DropdownMenuTrigger asChild>
                         <Avatar className="w-8 h-8 cursor-pointer">
