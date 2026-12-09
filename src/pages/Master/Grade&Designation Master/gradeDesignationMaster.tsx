@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Trophy, Briefcase, ListOrdered, Search, SlidersHorizontal, Upload, Download, Plus, Edit2, Trash2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
+import { Trophy, Briefcase, ListOrdered, Search, Download, Plus, Edit2, Trash2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

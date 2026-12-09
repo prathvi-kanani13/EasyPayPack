@@ -15,7 +15,6 @@ import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
 import { Save, RotateCcw, Share2, Trash2, Plus, ArrowLeft, Copy } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
 
 // Slab details structure
 interface Slab {
@@ -201,21 +200,45 @@ export default function ConfigForm() {
   }, [id]);
 
   return (
-    <div className="flex flex-col gap-4 max-w-6xl mx-auto w-full p-4">
-      {/* Navigation Breadcrumb */}
-      <div
-        className="flex items-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 cursor-pointer w-fit transition-colors"
-        onClick={() => navigate("/ptax/master")}
-      >
-        <ArrowLeft size={16} />
-        <span className="text-sm font-medium">Back to List</span>
-      </div>
+    <div className="flex flex-col gap-6">
+      {/* Header section with Breadcrumbs & Action Buttons */}
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div
+          className="flex items-center gap-3 cursor-pointer"
+          onClick={() => navigate("/ptax/master")}
+        >
+          <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white mt-0.5" />
+          <div className="flex flex-col">
+            <h1 className="text-xl md:text-2xl font-bold text-[#202C4B] dark:text-white leading-tight">
+              {id ? "Edit PTAX Configuration" : "Add PTAX Configuration"}
+            </h1>
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              Master Data &gt; PTAX Master &gt; {id ? "Edit Configuration" : "Add Configuration"}
+            </span>
+          </div>
+        </div>
 
-      {/* Title */}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">
-          {id ? "Edit PTAX Configuration" : "Add PTAX Configuration"}
-        </h1>
+        {/* Top Action buttons */}
+        <div className="flex flex-1 justify-end items-center gap-2 ml-2">
+          <Button
+            variant="outline"
+            type="button"
+            onClick={() => navigate("/ptax/master")}
+            className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+          >
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            onClick={() => {
+              const formEl = document.querySelector("form");
+              if (formEl) formEl.requestSubmit();
+            }}
+            className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
+          >
+            <Save className="w-4 h-4 mr-1" /> Save
+          </Button>
+        </div>
       </div>
 
       <Formik
@@ -251,7 +274,7 @@ export default function ConfigForm() {
               id: "srNo",
               header: "SI.",
               cell: (info) => (
-                <span className="font-semibold text-gray-500">{info.row.index + 1}.</span>
+                <span className="font-semibold text-gray-500 dark:text-gray-400">{info.row.index + 1}.</span>
               )
             },
             {
@@ -272,7 +295,7 @@ export default function ConfigForm() {
                         setFieldValue(`slabs.${idx}.lowerLimit`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30"
+                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
                     />
                     {slabTouched?.lowerLimit && slabErrors && (slabErrors as any).lowerLimit && (
                       <span className="text-xs text-red-500 mt-1">{(slabErrors as any).lowerLimit}</span>
@@ -299,7 +322,7 @@ export default function ConfigForm() {
                         setFieldValue(`slabs.${idx}.upperLimit`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30"
+                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
                     />
                     {slabTouched?.upperLimit && slabErrors && (slabErrors as any).upperLimit && (
                       <span className="text-xs text-red-500 mt-1">{(slabErrors as any).upperLimit}</span>
@@ -327,7 +350,7 @@ export default function ConfigForm() {
                         setFieldValue(`slabs.${idx}.ptaxAmount`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30"
+                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
                     />
                     {slabTouched?.ptaxAmount && slabErrors && (slabErrors as any).ptaxAmount && (
                       <span className="text-xs text-red-500 mt-1">{(slabErrors as any).ptaxAmount}</span>
@@ -344,13 +367,13 @@ export default function ConfigForm() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="text-red-500 hover:text-red-750 hover:bg-red-50 dark:hover:bg-red-950/20 size-8"
+                  className="h-8 w-8 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer"
                   onClick={() => {
                     const updated = values.slabs.filter((_, i) => i !== info.row.index);
                     setFieldValue("slabs", updated);
                   }}
                 >
-                  <Trash2 size={16} />
+                  <Trash2 className="w-4 h-4" />
                 </Button>
               )
             }
@@ -364,14 +387,19 @@ export default function ConfigForm() {
           });
 
           return (
-            <Form className="w-full flex flex-col gap-4">
-              <Card className="p-4 rounded-sm shadow-sm">
-                <CardContent className="p-0 flex flex-col gap-4">
+            <Form className="w-full flex flex-col gap-6">
+              {/* Card 1: Configuration Details */}
+              <Card className="bg-white dark:bg-background border dark:border-slate-800 rounded-sm shadow-sm">
+                <CardContent className="p-4 space-y-6">
+                  <h3 className="text-sm font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider border-b dark:border-slate-800 pb-3">
+                    1. Basic Configuration
+                  </h3>
+
                   {/* Form Header Fields Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4">
                     {/* Effective Date */}
-                    <div className="col-span-12 md:col-span-3 flex flex-col gap-2">
-                      <Label htmlFor="effectiveDate" className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-4 space-y-2">
+                      <Label htmlFor="effectiveDate" className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Effective Date <span className="text-red-500">*</span>
                       </Label>
                       <DatePickerInput
@@ -380,16 +408,16 @@ export default function ConfigForm() {
                         className="w-full"
                       />
                       {touched.effectiveDate && errors.effectiveDate && (
-                        <span className="text-xs text-red-500 mt-1">{errors.effectiveDate}</span>
+                        <span className="text-xs text-red-500">{errors.effectiveDate}</span>
                       )}
                     </div>
 
                     {/* Active Switch */}
-                    <div className="col-span-12 md:col-span-2 flex flex-col gap-2">
-                      <Label htmlFor="active" className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-2 space-y-2">
+                      <Label htmlFor="active" className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Active <span className="text-red-500">*</span>
                       </Label>
-                      <div className="h-9 flex items-center">
+                      <div className="h-10 flex items-center">
                         <Switch
                           id="active"
                           checked={values.active}
@@ -399,8 +427,8 @@ export default function ConfigForm() {
                     </div>
 
                     {/* Formula Description */}
-                    <div className="col-span-12 md:col-span-7 flex flex-col gap-2">
-                      <Label htmlFor="formulaDescription" className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-6 space-y-2">
+                      <Label htmlFor="formulaDescription" className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Formula Description <span className="text-red-500">*</span>
                       </Label>
                       <div className="flex gap-2">
@@ -411,13 +439,13 @@ export default function ConfigForm() {
                           onChange={handleChange}
                           onBlur={handleBlur}
                           placeholder="e.g. 'Basic'+'DA'"
-                          className="flex-1 h-9"
+                          className="flex-1 h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
                         />
                         <Button
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-9 w-9 shrink-0"
+                          className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
                           onClick={() => {
                             showAlert({
                               title: "Formula Builder Helper",
@@ -430,38 +458,38 @@ export default function ConfigForm() {
                         </Button>
                       </div>
                       {touched.formulaDescription && errors.formulaDescription && (
-                        <span className="text-xs text-red-500 mt-1">{errors.formulaDescription}</span>
+                        <span className="text-xs text-red-500">{errors.formulaDescription}</span>
                       )}
                     </div>
 
                     {/* Company Dropdown */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
-                      <Label className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-6 space-y-2">
+                      <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Company <span className="text-red-500">*</span>
                       </Label>
                       <Select
                         value={values.company}
                         onValueChange={(val) => setFieldValue("company", val)}
                       >
-                        <SelectTrigger className="h-9 w-full">
+                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                           <SelectValue placeholder="Select Company" />
                         </SelectTrigger>
                         <SelectContent>
                           {companyOptions.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
+                            <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
                               {opt.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                       {touched.company && errors.company && (
-                        <span className="text-xs text-red-500 mt-1">{errors.company}</span>
+                        <span className="text-xs text-red-500">{errors.company}</span>
                       )}
                     </div>
 
                     {/* Branch Dropdown */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
-                      <Label className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-6 space-y-2">
+                      <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Branch <span className="text-red-500">*</span>
                       </Label>
                       <div className="flex gap-2">
@@ -469,12 +497,12 @@ export default function ConfigForm() {
                           value={values.branch}
                           onValueChange={(val) => setFieldValue("branch", val)}
                         >
-                          <SelectTrigger className="h-9 flex-1">
+                          <SelectTrigger className="h-10 flex-1 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                             <SelectValue placeholder="Select Branch" />
                           </SelectTrigger>
                           <SelectContent>
                             {branchOptions.map((opt) => (
-                              <SelectItem key={opt.value} value={opt.value}>
+                              <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
                                 {opt.label}
                               </SelectItem>
                             ))}
@@ -484,7 +512,8 @@ export default function ConfigForm() {
                           type="button"
                           variant="outline"
                           size="icon"
-                          className="h-9 w-9 shrink-0"
+                          title="Replicate Branch"
+                          className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
                           onClick={() => {
                             showAlert({
                               title: "Replicate branch settings",
@@ -497,146 +526,146 @@ export default function ConfigForm() {
                         </Button>
                       </div>
                       {touched.branch && errors.branch && (
-                        <span className="text-xs text-red-500 mt-1">{errors.branch}</span>
+                        <span className="text-xs text-red-500">{errors.branch}</span>
                       )}
                     </div>
 
                     {/* Salary Head Dropdown */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
-                      <Label className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-6 space-y-2">
+                      <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Salary Head <span className="text-red-500">*</span>
                       </Label>
                       <Select
                         value={values.salaryHead}
                         onValueChange={(val) => setFieldValue("salaryHead", val)}
                       >
-                        <SelectTrigger className="h-9 w-full">
+                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                           <SelectValue placeholder="Select Salary Head" />
                         </SelectTrigger>
                         <SelectContent>
                           {salaryHeadOptions.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
+                            <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
                               {opt.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                       {touched.salaryHead && errors.salaryHead && (
-                        <span className="text-xs text-red-500 mt-1">{errors.salaryHead}</span>
+                        <span className="text-xs text-red-500">{errors.salaryHead}</span>
                       )}
                     </div>
 
                     {/* Gender Dropdown */}
-                    <div className="col-span-12 md:col-span-6 flex flex-col gap-2">
-                      <Label className="text-sm font-medium">
+                    <div className="col-span-12 md:col-span-6 space-y-2">
+                      <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">
                         Gender <span className="text-red-500">*</span>
                       </Label>
                       <Select
                         value={values.gender}
                         onValueChange={(val) => setFieldValue("gender", val)}
                       >
-                        <SelectTrigger className="h-9 w-full">
+                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                           <SelectValue placeholder="Select Gender" />
                         </SelectTrigger>
                         <SelectContent>
                           {genderOptions.map((opt) => (
-                            <SelectItem key={opt.value} value={opt.value}>
+                            <SelectItem key={opt.value} value={opt.value} className="cursor-pointer">
                               {opt.label}
                             </SelectItem>
                           ))}
                         </SelectContent>
                       </Select>
                       {touched.gender && errors.gender && (
-                        <span className="text-xs text-red-500 mt-1">{errors.gender}</span>
+                        <span className="text-xs text-red-500">{errors.gender}</span>
                       )}
-                    </div>
-                  </div>
-
-                  {/* Slab Details Section */}
-                  <div className="border rounded-sm p-4 flex flex-col gap-4 ">
-                    <div className="flex items-center gap-2 font-semibold border-b pb-2 text-base">
-                      <span className="text-theme-secondary text-lg">✦</span> PTAX Slab Details
-                    </div>
-
-                    <div className="border rounded-sm overflow-hidden">
-                      <DataTable
-                        table={table}
-                        isLoading={false}
-                        isError={false}
-                        columnCount={columns.length}
-                        errorMessage="No slab configurations found."
-                      />
-                    </div>
-
-                    {errors.slabs && typeof errors.slabs === "string" && (
-                      <span className="text-xs text-red-500">{errors.slabs}</span>
-                    )}
-
-                    <div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          const lastSlab = values.slabs[values.slabs.length - 1];
-                          const nextLower = lastSlab ? (Number(lastSlab.upperLimit) || 0) + 1 : 1;
-                          setFieldValue("slabs", [
-                            ...values.slabs,
-                            { lowerLimit: nextLower, upperLimit: "", ptaxAmount: "" }
-                          ]);
-                        }}
-                        className="gap-2 h-9 border-dashed"
-                      >
-                        <Plus size={16} /> Add Slab
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Separator variant="light" />
-
-                  {/* Footer Form Action Buttons */}
-                  <div className="flex justify-between items-center ">
-                    <div className="flex gap-3">
-                      <Button
-                        type="submit"
-                        onClick={() => setSubmitAction("save")}
-                        className="gap-2 px-5 h-10 bg-theme font-medium shadow-xs"
-                      >
-                        <Save size={16} /> Save
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => resetForm()}
-                        className="gap-2 px-5 h-10"
-                      >
-                        <RotateCcw size={16} /> Reset
-                      </Button>
-                    </div>
-
-                    <div className="flex gap-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => {
-                          setSubmitAction("replicate");
-                          handleSubmit();
-                        }}
-                        className="gap-2 px-5 h-10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/20"
-                      >
-                        <Share2 size={16} /> Save & Replicate
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() => navigate("/ptax/master")}
-                        className="px-4 h-10"
-                      >
-                        Cancel
-                      </Button>
                     </div>
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Card 2: Slab Details Section */}
+              <Card className="bg-white dark:bg-background border dark:border-slate-800 rounded-sm shadow-sm">
+                <CardContent className="p-4 space-y-4">
+                  <div className="flex items-center justify-between border-b dark:border-slate-800 pb-3">
+                    <h3 className="text-sm font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">
+                      2. PTAX Slab Details
+                    </h3>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        const lastSlab = values.slabs[values.slabs.length - 1];
+                        const nextLower = lastSlab ? (Number(lastSlab.upperLimit) || 0) + 1 : 1;
+                        setFieldValue("slabs", [
+                          ...values.slabs,
+                          { lowerLimit: nextLower, upperLimit: "", ptaxAmount: "" }
+                        ]);
+                      }}
+                      className="gap-1.5 h-9 text-xs font-semibold border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
+                    >
+                      <Plus size={15} /> Add Slab
+                    </Button>
+                  </div>
+
+                  <div className="border dark:border-slate-800 rounded-sm overflow-hidden">
+                    <DataTable
+                      table={table}
+                      isLoading={false}
+                      isError={false}
+                      columnCount={columns.length}
+                      errorMessage="No slab configurations found."
+                    />
+                  </div>
+
+                  {errors.slabs && typeof errors.slabs === "string" && (
+                    <span className="text-xs text-red-500">{errors.slabs}</span>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Footer Form Action Buttons */}
+              <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="submit"
+                    onClick={() => setSubmitAction("save")}
+                    className="gap-2 px-5 h-10 bg-theme hover:bg-theme/90 font-medium text-white shadow-xs"
+                  >
+                    <Save size={16} /> Save
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => resetForm()}
+                    className="gap-2 px-5 h-10 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                  >
+                    <RotateCcw size={16} /> Reset
+                  </Button>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setSubmitAction("replicate");
+                      handleSubmit();
+                    }}
+                    className="gap-2 px-5 h-10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/20"
+                  >
+                    <Share2 size={16} /> Save & Replicate
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => navigate("/ptax/master")}
+                    className="px-5 h-10 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
             </Form>
           );
         }}

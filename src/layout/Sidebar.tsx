@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react"
-import { Home, Menu } from "lucide-react"
+import { Menu, Home } from "lucide-react"
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar"
-import { Link, useNavigate } from "react-router-dom"
+import { Link, useNavigate, useLocation } from "react-router-dom"
 
 import {
   LayoutDashboard,
@@ -39,6 +39,7 @@ export default function SidebarComponent() {
   const isMobile = window.innerWidth < 768;
 
   const navigate = useNavigate();
+  const location = useLocation();
   const { open, setOpen, openMobile, setOpenMobile, toggleSidebar } = useSidebar()
 
   useEffect(() => {
@@ -119,17 +120,19 @@ export default function SidebarComponent() {
                 {
                   (open || openMobile) ? (
                     <SidebarMenuButton
+                      asChild
+                      isActive={isActive}
                       className={`text-md font-medium h-auto py-0 text-white active:bg-black/20 active:text-white transition-all duration-200 ease-in-out cursor-pointer ${isActive
-                        ? "bg-white text-theme rounded-sm pointer-events-none active:bg-white active:text-theme"
+                        ? "bg-white text-theme rounded-sm active:bg-white active:text-theme"
                         : `my-0 ${(open || openMobile) ? '' : 'hover:my-1.5'} hover:bg-black/20 hover:text-white hover:rounded-sm`
                         }`}
-                      onClick={() => {
-                        setOpenMobile(false)
-                      }}
                     >
                       <Link
                         key={item.href}
                         to={item.href}
+                        onClick={() => {
+                          setOpenMobile(false)
+                        }}
                         className={`flex w-full items-center gap-3 text-sm font-medium py-1.5 ${open ? 'px-1' : ''} leading-relaxed transition-colors`}
                       >
                         {/* Indicator bar */}
@@ -145,8 +148,10 @@ export default function SidebarComponent() {
                       content={item.label}
                       trigger={
                         <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
                           className={`text-md font-medium text-white active:bg-black/20 active:text-white cursor-pointer ${isActive
-                            ? "bg-white text-theme rounded-sm pointer-events-none active:bg-white active:text-theme my-1"
+                            ? "bg-white text-theme rounded-sm active:bg-white active:text-theme my-1"
                             : `my-0 hover:bg-black/20 hover:text-white hover:rounded-sm`
                             }`}
                         >
@@ -236,7 +241,14 @@ export default function SidebarComponent() {
           <SidebarMenu>
             {/* This is what shows in icon-collapsed mode */}
             <SidebarMenuItem className="flex flex-col gap-1">
-              <SidebarMenuButton tooltip="Log out" className="cursor-pointer text-md font-medium text-white hover:bg-black/20! hover:text-white! gap-3">
+              <SidebarMenuButton
+                tooltip="Log out"
+                onClick={() => {
+                  setOpenMobile(false);
+                  navigate("/login");
+                }}
+                className="cursor-pointer text-md font-medium text-white hover:bg-black/20! hover:text-white! gap-3"
+              >
                 <LogOut /> Log out
               </SidebarMenuButton>
             </SidebarMenuItem>

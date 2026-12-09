@@ -39,18 +39,18 @@ export default function GradeDesignationSlabSalary() {
     const stateData = location.state || {};
 
     // Retrieval Filters
-    const [effectiveDate, setEffectiveDate] = useState(stateData.effectiveDate || "01-01-2026");
-    const [grade, setGrade] = useState(stateData.grade || "Officer");
-    const [designation, setDesignation] = useState(stateData.designation || "Software Developer");
-    const [status, setStatus] = useState(stateData.status || "Active");
+    const effectiveDate = stateData.effectiveDate || "01-01-2026";
+    const grade = stateData.grade || "Officer";
+    const designation = stateData.designation || "Software Developer";
+    const status = stateData.status || "Active";
 
     // Applied Filters for Notice Banner
-    const [appliedFilters, setAppliedFilters] = useState({
-        effectiveDate: stateData.effectiveDate || "01-01-2026",
-        grade: stateData.grade || "Officer",
-        designation: stateData.designation || "Software Developer",
-        status: stateData.status || "Active"
-    });
+    const appliedFilters = {
+        effectiveDate,
+        grade,
+        designation,
+        status
+    };
 
     // List of slab rows (holding increments and other properties)
     const [slabs, setSlabs] = useState<SlabRow[]>(initialSlabs);

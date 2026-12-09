@@ -14,11 +14,26 @@ export const routes: RouteItem[] = [
   { route: "/dashboard", category: 'other', code: 'DSH001', name: 'Dashboard' },
 
   // Other Routes
-  { route: "/probation-management", category: 'other', code: 'PRB001', name: 'Probation Manag1ement' },
+  { route: "/probation-management", category: 'other', code: 'PRB001', name: 'Probation Management' },
   { route: "/notice-period/resignation", category: 'other', code: 'NTP001', name: 'Resignation / Notice Period' },
+  { route: "/other", category: 'other', code: 'OTH001', name: 'Other Management' },
 
   // Master Routes
   { route: "/master", category: 'master', code: 'MST001', name: 'Master Dashboard' },
+
+  // Transaction Routes
+  { route: "/transaction", category: 'transaction', code: 'TRN001', name: 'Transaction Dashboard' },
+  { route: "/salary-process", category: 'transaction', code: 'TRN002', name: 'Salary Process' },
+  { route: "/leave-management", category: 'transaction', code: 'TRN003', name: 'Leave Management' },
+  { route: "/da-increment", category: 'transaction', code: 'TRN004', name: 'DA Increment Process' },
+  { route: "/bonus-process", category: 'transaction', code: 'TRN005', name: 'Bonus Process' },
+  { route: "/closing-process", category: 'transaction', code: 'TRN006', name: 'Closing Process' },
+  { route: "/income-tax", category: 'transaction', code: 'TRN007', name: 'Income Tax' },
+  { route: "/pre-onboarding", category: 'transaction', code: 'TRN008', name: 'Pre-onboarding' },
+  { route: "/conveyance", category: 'transaction', code: 'TRN009', name: 'Conveyance' },
+
+  // Report Routes
+  { route: "/report", category: 'report', code: 'RPT001', name: 'Report Dashboard' },
 
   // Letter Routes
   { route: "/letter-management", category: 'other', code: 'LTM001', name: 'Letter Management' },

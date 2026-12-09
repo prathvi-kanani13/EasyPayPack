@@ -5,8 +5,8 @@ import { useEffect } from "react";
 import Auth from "./pages/Auth/auth";
 import Layout from "./layout/Layout";
 import Dashboard from "./pages/Dashboard/Dashboard";
-import Probation from "./pages/probation management/Probation";
-import NoticePeriod from "./pages/notice period/NoticePeriod";
+import Probation from "./pages/Probation Management/Probation";
+import NoticePeriod from "./pages/Notice Period/NoticePeriod";
 import LetterManagementDashboard from "./pages/Letter Management/LetterManagementDashboard";
 import LetterGenerator from "./pages/Letter Management/LetterGenerator";
 import LetterManagement from "./pages/Letter Management";
@@ -47,6 +47,24 @@ function ThemeController() {
   return null
 }
 
+function PlaceholderScreen({ title }: { title: string }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">
+        {title}
+      </h1>
+      <div className="flex flex-col items-center justify-center p-12 bg-white dark:bg-background border border-gray-200 dark:border-gray-700 rounded-xl shadow-sm text-center">
+        <h2 className="text-lg font-semibold text-gray-800 dark:text-white">
+          {title} Screen
+        </h2>
+        <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          This page is currently being prepared.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   const { theme } = useTheme();
 
@@ -71,6 +89,17 @@ function App() {
           <Route path="/notice-period/resignation" element={<NoticePeriod />} />
           <Route path="/letter-management" element={<LetterManagementDashboard />} />
           <Route path="/master" element={<MasterDashboard />} />
+          <Route path="/transaction" element={<PlaceholderScreen title="Transaction" />} />
+          <Route path="/report" element={<PlaceholderScreen title="Report" />} />
+          <Route path="/other" element={<PlaceholderScreen title="Other" />} />
+          <Route path="/salary-process" element={<PlaceholderScreen title="Salary Process" />} />
+          <Route path="/leave-management" element={<PlaceholderScreen title="Leave Management" />} />
+          <Route path="/da-increment" element={<PlaceholderScreen title="DA Increment Process" />} />
+          <Route path="/bonus-process" element={<PlaceholderScreen title="Bonus Process" />} />
+          <Route path="/closing-process" element={<PlaceholderScreen title="Closing Process" />} />
+          <Route path="/income-tax" element={<PlaceholderScreen title="Income Tax" />} />
+          <Route path="/pre-onboarding" element={<PlaceholderScreen title="Pre-onboarding" />} />
+          <Route path="/conveyance" element={<PlaceholderScreen title="Conveyance" />} />
 
           <Route path="/letter">
             <Route path="editor" element={<LetterManagement />} />

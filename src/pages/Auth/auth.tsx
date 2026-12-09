@@ -14,7 +14,7 @@ import LeftSection from "./LeftSection";
 type TPageContent = {
     title: string,
     description: string,
-    component: React.FC
+    component: React.ComponentType
 }
 
 export default function Login(props: { component: 'login' | 'otp' | 'forgotPassword' }) {

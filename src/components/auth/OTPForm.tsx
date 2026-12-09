@@ -16,14 +16,14 @@ const OTPSchema = Yup.object().shape({
 });
 
 interface OTPFormProps {
-  onSubmit: (values: { otp: string }) => void;
-  onResend: () => void;
+  onSubmit?: (values: { otp: string }) => void;
+  onResend?: () => void;
 }
 
 export default function OTPForm({
   onSubmit,
   onResend
-}: OTPFormProps) {
+}: OTPFormProps = {}) {
   const navigate = useNavigate();
   const [timeLeft, setTimeLeft] = useState(60);
 

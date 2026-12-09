@@ -5,6 +5,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { LogOut, type LucideIcon, Moon, Sun } from "lucide-react"
 import { useTheme } from "@/providers/ThemeProvider"
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import RenderWithTooltip from "@/utils/RenderWithTooltip";
 
 type MenuItem = {
@@ -17,7 +18,7 @@ type MenuItem = {
 };
 
 export default function UserSettings() {
-
+    const navigate = useNavigate();
     const [open, setOpen] = useState<boolean>(false);
 
     const { theme, setTheme } = useTheme()
@@ -28,7 +29,14 @@ export default function UserSettings() {
                 setTheme(theme === 'light' ? 'dark' : 'light')
             }
         },
-        { label: "Logout", icon: LogOut, isDanger: true },
+        {
+            label: "Logout",
+            icon: LogOut,
+            isDanger: true,
+            action: () => {
+                navigate("/login");
+            }
+        },
     ];
 
     const user = {

@@ -10,13 +10,12 @@ import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
 import { getCoreRowModel, getPaginationRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import { ArrowLeft, Eye, FileText, Search, X, MoreVertical, Edit } from "lucide-react";
+import { ArrowLeft, Eye, FileText, Search, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useLayoutWidth } from "@/layout/Layout";
 import { useAlert } from "@/context/AlertContext";
 import EmployeeCard from "./Components/EmployeeCard";
-
 
 interface Employee {
     id: string;

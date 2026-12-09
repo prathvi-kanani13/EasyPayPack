@@ -57,7 +57,7 @@ const Login = () => {
         setSubmitting(false);
       }}
     >
-      {({ values, errors, touched, handleChange, handleBlur, setFieldValue }) => (
+      {({ values, errors, handleChange, handleBlur, setFieldValue, submitCount }) => (
         <Form className="flex flex-col justify-between gap-4">
 
           {/* Username/User ID Input Section */}
@@ -171,12 +171,12 @@ const Login = () => {
             </Button>
           </div>
 
-          {/* Error display - show Formik validation error or API/custom error */}
-          {((touched.email && errors.email) || (touched.password && errors.password) || Error) && (
+          {/* Error display - show Formik validation error on submit or API/custom error */}
+          {((submitCount > 0 && (errors.email || errors.password)) || Error) && (
             <p className="text-xs text-red-600 font-semibold">
-              {touched.email && errors.email
+              {errors.email
                 ? errors.email
-                : touched.password && errors.password
+                : errors.password
                   ? errors.password
                   : Error}
             </p>

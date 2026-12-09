@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Edit, Plus, Trash, Eye } from "lucide-react";
+import { Edit, Plus, Trash, Eye, ArrowLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -245,7 +245,13 @@ export default function ConfigList() {
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between flex-wrap gap-4">
-                <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">PTAX Master</h1>
+                <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigate("/master")}>
+                    <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white" />
+                    <div className="flex flex-col">
+                        <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">PTAX Master</h1>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">View and manage professional tax configurations.</span>
+                    </div>
+                </div>
                 <div className="flex flex-1 justify-end gap-2 ml-2">
                     <Button
                         className="px-4 py-2 rounded-sm text-white text-sm font-medium"
