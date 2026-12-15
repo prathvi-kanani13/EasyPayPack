@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Receipt, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { Receipt, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
@@ -14,26 +14,106 @@ interface FieldOption {
     label: string;
 }
 
+interface PaySlipRecord {
+    id: string;
+    flag: string;
+    category: string;
+    hrCompany: string;
+    branch: string;
+    accountCompany: string;
+    department: string;
+    incrementDt: string;
+    designation: string;
+    promotionDt: string;
+    grade: string;
+    reasonOfChange: string;
+    incrementTemplate: string;
+    fromDt: string;
+    incrementTemplCounter: string;
+    tillDate: string;
+    active: boolean;
+}
+
+type PaySlipStringField = Exclude<keyof PaySlipRecord, "id" | "active">;
+
 interface FieldConfig {
-    key: string;
+    key: keyof Omit<PaySlipRecord, "id">;
     type: "text" | "number" | "date" | "checkbox" | "select";
     label?: string;
     placeholder?: string;
     disabled?: boolean;
     options?: FieldOption[];
-    defaultValue?: string;
-    defaultChecked?: boolean;
 }
 
+const createInitialRecord = (): PaySlipRecord => ({
+    id: "1",
+    flag: "New",
+    category: "W",
+    hrCompany: "THE GANDHIDHAM MERCANTILE CO. OP.",
+    branch: "Gandhidham HO",
+    accountCompany: "BANKAI INFORMATICS PVT. LTD.",
+    department: "GENERAL",
+    incrementDt: "",
+    designation: "OFF",
+    promotionDt: "",
+    grade: "OFF",
+    reasonOfChange: "",
+    incrementTemplate: "",
+    fromDt: "",
+    incrementTemplCounter: "0",
+    tillDate: "",
+    active: true,
+});
+
+const createEmptyRecord = (): PaySlipRecord => ({
+    id: `payslip-${Date.now()}`,
+    flag: "",
+    category: "",
+    hrCompany: "",
+    branch: "",
+    accountCompany: "",
+    department: "",
+    incrementDt: "",
+    designation: "",
+    promotionDt: "",
+    grade: "",
+    reasonOfChange: "",
+    incrementTemplate: "",
+    fromDt: "",
+    incrementTemplCounter: "",
+    tillDate: "",
+    active: false,
+});
+
 export default function PaySlipTab() {
-    const [dateValues, setDateValues] = useState<Record<string, string>>({});
+    const [records, setRecords] = useState<PaySlipRecord[]>([createInitialRecord()]);
+    const [currentIndex, setCurrentIndex] = useState(0);
+
+    const currentRecord = records[currentIndex];
+
+    const updateField = <K extends keyof Omit<PaySlipRecord, "id">>(key: K, value: PaySlipRecord[K]) => {
+        setRecords((prev) =>
+            prev.map((record, idx) => (idx === currentIndex ? { ...record, [key]: value } : record))
+        );
+    };
+
+    const handleAdd = () => {
+        const nextRecord = createEmptyRecord();
+        setRecords((prev) => [...prev, nextRecord]);
+        setCurrentIndex(records.length);
+    };
+
+    const goToFirst = () => setCurrentIndex(0);
+    const goToPrev = () => setCurrentIndex((prev) => Math.max(0, prev - 1));
+    const goToNext = () => setCurrentIndex((prev) => Math.min(records.length - 1, prev + 1));
+    const goToLast = () => setCurrentIndex(records.length - 1);
 
     const payslipFields: FieldConfig[] = [
         {
             key: "flag",
             type: "select",
             label: "Flag*",
-            defaultValue: "New",
+            placeholder: "Select flag",
             options: [
                 { value: "New", label: "New" },
                 { value: "Old", label: "Old" },
@@ -45,7 +125,7 @@ export default function PaySlipTab() {
             key: "category",
             type: "select",
             label: "Category*",
-            defaultValue: "W",
+            placeholder: "Select category",
             options: [
                 { value: "W", label: "W" },
                 { value: "M", label: "M" },
@@ -57,7 +137,7 @@ export default function PaySlipTab() {
             key: "hrCompany",
             type: "select",
             label: "HR Company*",
-            defaultValue: "THE GANDHIDHAM MERCANTILE CO. OP.",
+            placeholder: "Select HR company",
             options: [
                 { value: "THE GANDHIDHAM MERCANTILE CO. OP.", label: "THE GANDHIDHAM MERCANTILE CO. OP." },
                 { value: "BANKAI INFORMATICS PVT. LTD.", label: "BANKAI INFORMATICS PVT. LTD." },
@@ -68,7 +148,7 @@ export default function PaySlipTab() {
             key: "branch",
             type: "select",
             label: "Branch*",
-            defaultValue: "Gandhidham HO",
+            placeholder: "Select branch",
             options: [
                 { value: "Gandhidham HO", label: "Gandhidham HO" },
                 { value: "Adipur Branch", label: "Adipur Branch" },
@@ -79,7 +159,7 @@ export default function PaySlipTab() {
             key: "accountCompany",
             type: "select",
             label: "Account Company*",
-            defaultValue: "BANKAI INFORMATICS PVT. LTD.",
+            placeholder: "Select account company",
             options: [
                 { value: "BANKAI INFORMATICS PVT. LTD.", label: "BANKAI INFORMATICS PVT. LTD." },
                 { value: "THE GANDHIDHAM MERCANTILE CO. OP.", label: "THE GANDHIDHAM MERCANTILE CO. OP." },
@@ -90,7 +170,7 @@ export default function PaySlipTab() {
             key: "department",
             type: "select",
             label: "Department*",
-            defaultValue: "GENERAL",
+            placeholder: "Select department",
             options: [
                 { value: "GENERAL", label: "GENERAL" },
                 { value: "HR", label: "HR" },
@@ -110,7 +190,7 @@ export default function PaySlipTab() {
             key: "designation",
             type: "select",
             label: "Designation*",
-            defaultValue: "OFF",
+            placeholder: "Select designation",
             options: [
                 { value: "OFF", label: "OFF" },
                 { value: "MGR", label: "MGR" },
@@ -129,7 +209,7 @@ export default function PaySlipTab() {
             key: "grade",
             type: "select",
             label: "Grade*",
-            defaultValue: "OFF",
+            placeholder: "Select grade",
             options: [
                 { value: "OFF", label: "OFF" },
                 { value: "A", label: "A" },
@@ -171,7 +251,7 @@ export default function PaySlipTab() {
             key: "incrementTemplCounter",
             type: "text",
             label: "Increment Templ. Counter*",
-            defaultValue: "0",
+            placeholder: "Enter counter",
         },
 
         {
@@ -185,21 +265,38 @@ export default function PaySlipTab() {
             key: "active",
             type: "checkbox",
             label: "Active*",
-            defaultChecked: true,
         },
     ];
+
+    const isFirst = currentIndex === 0;
+    const isLast = currentIndex >= records.length - 1;
 
     return (
         <div className="flex flex-col gap-4">
             <Card className="p-4 gap-4 rounded-sm shadow-sm bg-white dark:bg-background border dark:border-gray-700">
-                {/* Title and Icon */}
-                <div className="flex items-center gap-2.5">
-                    <div className="p-1.5 bg-theme/10 rounded-lg">
-                        <Receipt className="w-5 h-5 text-theme" />
+                {/* Title, Record Indicator, and Add Button */}
+                <div className="flex items-center justify-between flex-wrap gap-3">
+                    <div className="flex items-center gap-2.5">
+                        <div className="p-1.5 bg-theme/10 rounded-lg">
+                            <Receipt className="w-5 h-5 text-theme" />
+                        </div>
+                        <h2 className="text-base font-bold text-[#202C4B] dark:text-white">
+                            Pay Slip Information
+                        </h2>
+                        <span className="text-xs font-semibold text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-zinc-800 px-2 py-0.5 rounded-full">
+                            {currentIndex + 1} / {records.length}
+                        </span>
                     </div>
-                    <h2 className="text-base font-bold text-[#202C4B] dark:text-white">
-                        Pay Slip Information
-                    </h2>
+
+                    <Button
+                        type="button"
+                        onClick={handleAdd}
+                        size="sm"
+                        className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm"
+                    >
+                        <Plus className="w-4 h-4" />
+                        Add
+                    </Button>
                 </div>
 
                 {/* 4-Column Responsive Grid matching the screenshot */}
@@ -214,8 +311,9 @@ export default function PaySlipTab() {
                                         </Label>
                                         <Checkbox
                                             id={field.key}
-                                            defaultChecked={field.defaultChecked}
-                                            className="w-5 h-5 border-gray-300 rounded"
+                                            checked={currentRecord.active}
+                                            onCheckedChange={(checked) => updateField("active", Boolean(checked))}
+                                            className="w-5 h-5 border-gray-300 rounded data-[state=checked]:bg-theme data-[state=checked]:border-theme"
                                         />
                                     </div>
                                 ) : (
@@ -225,7 +323,10 @@ export default function PaySlipTab() {
                                         </Label>
 
                                         {field.type === "select" ? (
-                                            <Select defaultValue={field.defaultValue}>
+                                            <Select
+                                                value={currentRecord[field.key as PaySlipStringField]}
+                                                onValueChange={(val) => updateField(field.key as PaySlipStringField, val)}
+                                            >
                                                 <SelectTrigger className="w-full">
                                                     <SelectValue placeholder={field.placeholder} />
                                                 </SelectTrigger>
@@ -239,8 +340,8 @@ export default function PaySlipTab() {
                                             </Select>
                                         ) : field.type === "date" ? (
                                             <DatePickerInput
-                                                value={dateValues[field.key] || ""}
-                                                onChange={(val) => setDateValues((p) => ({ ...p, [field.key]: val }))}
+                                                value={currentRecord[field.key as PaySlipStringField]}
+                                                onChange={(val) => updateField(field.key as PaySlipStringField, val)}
                                                 placeholder={field.placeholder}
                                                 className="w-full"
                                                 disabled={field.disabled}
@@ -248,7 +349,8 @@ export default function PaySlipTab() {
                                         ) : (
                                             <Input
                                                 type={field.type}
-                                                defaultValue={field.defaultValue}
+                                                value={currentRecord[field.key as PaySlipStringField]}
+                                                onChange={(e) => updateField(field.key as PaySlipStringField, e.target.value)}
                                                 placeholder={field.placeholder}
                                                 disabled={field.disabled}
                                                 className="w-full"
@@ -266,29 +368,44 @@ export default function PaySlipTab() {
                 {/* Footer Navigation Buttons */}
                 <div className="flex items-center justify-center gap-3">
                     <Button
+                        type="button"
                         variant="outline"
                         size="icon"
+                        onClick={goToFirst}
+                        disabled={isFirst}
                         className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
                     >
                         <ChevronsLeft className="w-5 h-5" />
                     </Button>
                     <Button
+                        type="button"
                         variant="outline"
                         size="icon"
+                        onClick={goToPrev}
+                        disabled={isFirst}
                         className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
                     >
                         <ChevronLeft className="w-5 h-5" />
                     </Button>
+                    <span className="text-sm font-semibold text-gray-600 dark:text-gray-300 min-w-[48px] text-center">
+                        {currentIndex + 1} / {records.length}
+                    </span>
                     <Button
+                        type="button"
                         variant="outline"
                         size="icon"
+                        onClick={goToNext}
+                        disabled={isLast}
                         className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
                     >
                         <ChevronRight className="w-5 h-5" />
                     </Button>
                     <Button
+                        type="button"
                         variant="outline"
                         size="icon"
+                        onClick={goToLast}
+                        disabled={isLast}
                         className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
                     >
                         <ChevronsRight className="w-5 h-5" />

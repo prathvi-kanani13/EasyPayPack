@@ -44,7 +44,7 @@ export function FamilyDetailsDialog({ open, onOpenChange, members, onSave }: Fam
     }, [open, members]);
 
     const genderOptions = ["Male", "Female", "Other"];
-    const relationOptions = ["Father", "Mother", "Spouse", "Brother", "Sister", "Son", "Daughter"];
+    const relationOptions = ["Father", "Mother", "Brother", "Sister", "Son", "Daughter"];
     const workOptions = ["Yes", "No"];
 
     const updateField = (id: string, field: keyof Omit<FamilyMember, "id">, value: string) => {

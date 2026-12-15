@@ -9,6 +9,19 @@ import { Card } from "@/components/ui/card";
 import { User, MapPin, CheckSquare, Search, Calendar, Heart, Shield, Landmark, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FamilyDetailsDialog } from "./FamilyDetailsDialog";
+import { TrainingDetailsDialog, type TrainingDetail } from "./TrainingDetailsDialog";
+import { TransferDetailsDialog, type TransferDetail } from "./TransferDetailsDialog";
+import { KYCDocumentDialog, type KYCDocument } from "./KYCDocumentDialog";
+import { ExperienceDialog, type ExperienceDetail } from "./ExperienceDialog";
+import { SuretyDetailsDialog, type SuretyDetail } from "./SuretyDetailsDialog";
+import { TargetDetailsDialog, type TargetDetail } from "./TargetDetailsDialog";
+import { ExamDetailsDialog, type ExamDetail } from "./ExamDetailsDialog";
+import { PolicyDetailsDialog, type PolicyDetail } from "./PolicyDetailsDialog";
+import { PromotionDetailsDialog, type PromotionDetail } from "./PromotionDetailsDialog";
+import { AppreciationDetailsDialog, type AppreciationDetail } from "./AppreciationDetailsDialog";
+import { MoreDetailsDialog, type MoreDetail } from "./MoreDetailsDialog";
+import { OtherDetailsDialog, type OtherDetail } from "./OtherDetailsDialog";
+import { AssetEntryDialog, type AssetEntry } from "./AssetEntryDialog";
 import { useLayoutWidth } from "@/layout/Layout";
 
 export default function GeneralTab() {
@@ -29,6 +42,171 @@ export default function GeneralTab() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([
     { id: "1", name: "Rajeshkumar Patel", dob: "12/06/1980", gender: "Male", relation: "Father", occupation: "Retired", workInBank: "No", edpNo: "-", fullname: "Rajeshkumar Patel" },
     { id: "2", name: "Kantaben Patel", dob: "15/08/1982", gender: "Female", relation: "Mother", occupation: "House Wife", workInBank: "No", edpNo: "-", fullname: "Kantaben Patel" },
+  ]);
+  const [isTrainingDialogOpen, setIsTrainingDialogOpen] = useState(false);
+  const [trainingDetails, setTrainingDetails] = useState<TrainingDetail[]>([
+    {
+      id: "1",
+      trainingName: "Payroll Compliance & Taxation",
+      fromDate: "10-01-2025",
+      toDate: "12-01-2025",
+      place: "Head Office",
+      organizedBy: "HR Department",
+      location: "Ahmedabad",
+    },
+  ]);
+  const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
+  const [transferDetails, setTransferDetails] = useState<TransferDetail[]>([
+    {
+      id: "1",
+      fromDate: "01-04-2024",
+      toDate: "31-03-2025",
+      branch: "Head Office",
+      designation: "Senior Software Engineer",
+    },
+  ]);
+  const [isKycDialogOpen, setIsKycDialogOpen] = useState(false);
+  const [kycDocuments, setKycDocuments] = useState<KYCDocument[]>([
+    {
+      id: "1",
+      docDate: "01-01-2025",
+      docType: "Aadhaar Card",
+      expDate: "",
+      documentNo: "1234-5678-9012",
+      fileName: "",
+      fileUrl: "",
+      status: "Verified",
+      reasonForChange: "-",
+      remarks: "Verified at onboarding",
+    },
+  ]);
+  const [isExperienceDialogOpen, setIsExperienceDialogOpen] = useState(false);
+  const [experiences, setExperiences] = useState<ExperienceDetail[]>([
+    {
+      id: "1",
+      companyName: "Tech Solutions Pvt. Ltd.",
+      joiningDate: "01-06-2021",
+      leavingDate: "31-12-2023",
+      designationAtJoining: "Software Engineer",
+      yearsOfService: "2.6",
+      fileName: "",
+      fileUrl: "",
+    },
+  ]);
+  const [isSuretyDialogOpen, setIsSuretyDialogOpen] = useState(false);
+  const [suretyDetails, setSuretyDetails] = useState<SuretyDetail[]>([
+    {
+      id: "1",
+      employee: "Rohan Mehta",
+      suretyDate: "15-02-2025",
+      installmentAmount: "5000",
+      remarks: "Verified surety record",
+    },
+  ]);
+  const [isTargetDialogOpen, setIsTargetDialogOpen] = useState(false);
+  const [targetDetails, setTargetDetails] = useState<TargetDetail[]>([
+    {
+      id: "1",
+      active: true,
+      fromDate: "01-04-2025",
+      toDate: "31-03-2026",
+      targetAmount: "0.04",
+      achievedAmount: "0.04",
+    },
+  ]);
+  const [isExamDialogOpen, setIsExamDialogOpen] = useState(false);
+  const [examDetails, setExamDetails] = useState<ExamDetail[]>([
+    {
+      id: "1",
+      examName: "B.Tech",
+      stream: "Computer Science",
+      passingYear: "2020",
+      universityBoard: "Gujarat Technological University",
+      location: "Ahmedabad",
+      examClass: "First Class",
+      achieved: "8.2 CGPA",
+      fileName: "",
+      fileUrl: "",
+    },
+  ]);
+  const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
+  const [policyDetails, setPolicyDetails] = useState<PolicyDetail>({
+    edilNo: "",
+    edilPolicyNo: "",
+    licNo: "",
+    licPolicyNo: "",
+    gratuityNo: "",
+    gratuityPolicyNo: "",
+  });
+  const [isPromotionDialogOpen, setIsPromotionDialogOpen] = useState(false);
+  const [promotionDetails, setPromotionDetails] = useState<PromotionDetail[]>([
+    {
+      id: "1",
+      fromDate: "01-04-2024",
+      toDate: "31-03-2025",
+      branch: "Head Office",
+      designation: "Senior Software Engineer",
+      department: "Engineering",
+    },
+  ]);
+  const [isAppreciationDialogOpen, setIsAppreciationDialogOpen] = useState(false);
+  const [appreciationDetails, setAppreciationDetails] = useState<AppreciationDetail[]>([
+    {
+      id: "1",
+      letterNo: "APP-2025-01",
+      letterDate: "15-03-2025",
+      remarks: "Outstanding project delivery",
+    },
+  ]);
+  const [isMoreDetailDialogOpen, setIsMoreDetailDialogOpen] = useState(false);
+  const [moreDetail, setMoreDetail] = useState<MoreDetail>({
+    previousCompanyName: "",
+    previousCompanyAdd: "",
+    experienceFrom: "",
+    expTo: "",
+    experienceInYear: "0.0",
+    previousDesignation: "",
+    dispensary: "",
+    educationalQualification: "",
+    otherEduQualification: "",
+    otherEarning: "",
+    ifscCode: "",
+    motherTongue: "",
+    identificationMark: "",
+    oldName: "",
+    marriageDate: "",
+    provisionalId: "",
+    transportAllAmount: "0.00",
+    hraAccommodation: false,
+    promotionDate: "",
+    authSignatoryCode: "",
+    sanctionedAuth1: "RITESH PRASAD",
+    appraisalLevel: "",
+    sanctionedAuth2: "",
+    referenceBy: "",
+    authorizedBy: "",
+    reportingPerson: "",
+    probationNoticeDays: "",
+    probationPeriod: "",
+    noticePeriod: "",
+  });
+  const [isOtherDetailDialogOpen, setIsOtherDetailDialogOpen] = useState(false);
+  const [otherDetail, setOtherDetail] = useState<OtherDetail>({
+    nextIncreDate: "",
+    stagnantCounter: "",
+    currentBasic: "",
+    ltcDate: "",
+  });
+  const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
+  const [assetEntries, setAssetEntries] = useState<AssetEntry[]>([
+    {
+      id: "1",
+      status: "In Use",
+      assetName: "Laptop - Dell Latitude",
+      issueDate: "10-01-2025",
+      receiveDate: "",
+      remarks: "Issued on joining",
+    },
   ]);
 
   const additionalInfoPills = [
@@ -445,6 +623,32 @@ export default function GeneralTab() {
                     setActiveInfoTab(pill.id);
                     if (pill.id === "family") {
                       setIsFamilyDialogOpen(true);
+                    } else if (pill.id === "training") {
+                      setIsTrainingDialogOpen(true);
+                    } else if (pill.id === "transfer") {
+                      setIsTransferDialogOpen(true);
+                    } else if (pill.id === "kyc") {
+                      setIsKycDialogOpen(true);
+                    } else if (pill.id === "experience") {
+                      setIsExperienceDialogOpen(true);
+                    } else if (pill.id === "surety") {
+                      setIsSuretyDialogOpen(true);
+                    } else if (pill.id === "target") {
+                      setIsTargetDialogOpen(true);
+                    } else if (pill.id === "exam") {
+                      setIsExamDialogOpen(true);
+                    } else if (pill.id === "policy") {
+                      setIsPolicyDialogOpen(true);
+                    } else if (pill.id === "promotion") {
+                      setIsPromotionDialogOpen(true);
+                    } else if (pill.id === "appreciation") {
+                      setIsAppreciationDialogOpen(true);
+                    } else if (pill.id === "moredetail") {
+                      setIsMoreDetailDialogOpen(true);
+                    } else if (pill.id === "otherdetail") {
+                      setIsOtherDetailDialogOpen(true);
+                    } else if (pill.id === "assetentry") {
+                      setIsAssetDialogOpen(true);
                     }
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold rounded-lg border text-center transition-all cursor-pointer ${isActive
@@ -468,6 +672,136 @@ export default function GeneralTab() {
         onSave={(members) => {
           setFamilyMembers(members);
           setIsFamilyDialogOpen(false);
+        }}
+      />
+
+      <TrainingDetailsDialog
+        open={isTrainingDialogOpen}
+        onOpenChange={setIsTrainingDialogOpen}
+        trainings={trainingDetails}
+        onSave={(trainings) => {
+          setTrainingDetails(trainings);
+          setIsTrainingDialogOpen(false);
+        }}
+      />
+
+      <TransferDetailsDialog
+        open={isTransferDialogOpen}
+        onOpenChange={setIsTransferDialogOpen}
+        transfers={transferDetails}
+        onSave={(transfers) => {
+          setTransferDetails(transfers);
+          setIsTransferDialogOpen(false);
+        }}
+      />
+
+      <KYCDocumentDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+        documents={kycDocuments}
+        onSave={(documents) => {
+          setKycDocuments(documents);
+          setIsKycDialogOpen(false);
+        }}
+      />
+
+      <ExperienceDialog
+        open={isExperienceDialogOpen}
+        onOpenChange={setIsExperienceDialogOpen}
+        experiences={experiences}
+        onSave={(items) => {
+          setExperiences(items);
+          setIsExperienceDialogOpen(false);
+        }}
+      />
+
+      <SuretyDetailsDialog
+        open={isSuretyDialogOpen}
+        onOpenChange={setIsSuretyDialogOpen}
+        sureties={suretyDetails}
+        onSave={(items) => {
+          setSuretyDetails(items);
+          setIsSuretyDialogOpen(false);
+        }}
+      />
+
+      <TargetDetailsDialog
+        open={isTargetDialogOpen}
+        onOpenChange={setIsTargetDialogOpen}
+        targets={targetDetails}
+        onSave={(items) => {
+          setTargetDetails(items);
+          setIsTargetDialogOpen(false);
+        }}
+      />
+
+      <ExamDetailsDialog
+        open={isExamDialogOpen}
+        onOpenChange={setIsExamDialogOpen}
+        exams={examDetails}
+        onSave={(items) => {
+          setExamDetails(items);
+          setIsExamDialogOpen(false);
+        }}
+      />
+
+      <PolicyDetailsDialog
+        open={isPolicyDialogOpen}
+        onOpenChange={setIsPolicyDialogOpen}
+        policy={policyDetails}
+        onSave={(policy) => {
+          setPolicyDetails(policy);
+          setIsPolicyDialogOpen(false);
+        }}
+      />
+
+      <PromotionDetailsDialog
+        open={isPromotionDialogOpen}
+        onOpenChange={setIsPromotionDialogOpen}
+        promotions={promotionDetails}
+        onSave={(items) => {
+          setPromotionDetails(items);
+          setIsPromotionDialogOpen(false);
+        }}
+      />
+
+      <AppreciationDetailsDialog
+        open={isAppreciationDialogOpen}
+        onOpenChange={setIsAppreciationDialogOpen}
+        appreciations={appreciationDetails}
+        onSave={(items) => {
+          setAppreciationDetails(items);
+          setIsAppreciationDialogOpen(false);
+        }}
+      />
+
+      <MoreDetailsDialog
+        open={isMoreDetailDialogOpen}
+        onOpenChange={setIsMoreDetailDialogOpen}
+        moreDetail={moreDetail}
+        onSave={(detail) => {
+          setMoreDetail(detail);
+          setIsMoreDetailDialogOpen(false);
+        }}
+      />
+
+      <OtherDetailsDialog
+        open={isOtherDetailDialogOpen}
+        onOpenChange={setIsOtherDetailDialogOpen}
+        otherDetail={otherDetail}
+        onSave={(detail) => {
+          setOtherDetail(detail);
+          setIsOtherDetailDialogOpen(false);
+        }}
+      />
+
+      <AssetEntryDialog
+        open={isAssetDialogOpen}
+        onOpenChange={setIsAssetDialogOpen}
+        assets={assetEntries}
+        onSave={(items) => {
+          setAssetEntries(items);
+          setIsAssetDialogOpen(false);
         }}
       />
 
