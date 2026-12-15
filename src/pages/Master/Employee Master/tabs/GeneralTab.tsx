@@ -23,8 +23,38 @@ import { MoreDetailsDialog, type MoreDetail } from "./MoreDetailsDialog";
 import { OtherDetailsDialog, type OtherDetail } from "./OtherDetailsDialog";
 import { AssetEntryDialog, type AssetEntry } from "./AssetEntryDialog";
 import { useLayoutWidth } from "@/layout/Layout";
+import { type Employee } from "../employeeStore";
 
-export default function GeneralTab() {
+interface GeneralTabProps {
+  employee?: Employee;
+  readOnly?: boolean;
+  onEmployeeDraftChange?: (updates: Partial<Employee>) => void;
+}
+
+const READONLY_CONTROL_CLASS =
+  "disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default disabled:select-none disabled:caret-transparent";
+
+function buildInitialFormValues(employee?: Employee): Record<string, string> {
+  if (!employee) return {};
+  const parts = employee.name.trim().split(/\s+/).filter(Boolean);
+  const firstname = parts[0] || "";
+  const middlename = parts.length > 2 ? parts.slice(1, -1).join(" ") : "";
+  const surname = parts.length > 1 ? parts[parts.length - 1] : "";
+
+  return {
+    empCode: employee.code || "",
+    firstname,
+    middlename,
+    surname,
+    emailId: employee.email || "",
+    gender: (employee.gender || "").toLowerCase(),
+    bloodGrp: (employee.bloodGroup || "").toLowerCase(),
+    current_city: employee.location || "",
+    current_mobile: employee.mobile || "",
+  };
+}
+
+export default function GeneralTab({ employee, readOnly = false, onEmployeeDraftChange }: GeneralTabProps) {
 
   const width = useLayoutWidth();
 
@@ -37,7 +67,48 @@ export default function GeneralTab() {
   const isXl = width >= breakPoints.xl;
 
   const [activeInfoTab, setActiveInfoTab] = useState("family");
-  const [dateValues, setDateValues] = useState<Record<string, string>>({});
+  const [formValues, setFormValues] = useState<Record<string, string>>(() =>
+    buildInitialFormValues(employee)
+  );
+  const [dateValues, setDateValues] = useState<Record<string, string>>(() =>
+    employee?.doj ? { doj: employee.doj } : ({} as Record<string, string>)
+  );
+  const [checkboxValues, setCheckboxValues] = useState<Record<string, boolean>>({});
+  const [sameAsCurrent, setSameAsCurrent] = useState(false);
+
+  const notifyEmployeeChange = (
+    nextForm: Record<string, string>,
+    nextDates: Record<string, string>
+  ) => {
+    if (!onEmployeeDraftChange) return;
+    const fullName = [nextForm.firstname, nextForm.middlename, nextForm.surname]
+      .filter((p) => p && p.trim())
+      .join(" ");
+    onEmployeeDraftChange({
+      ...(nextForm.empCode ? { code: nextForm.empCode } : {}),
+      ...(fullName ? { name: fullName } : {}),
+      ...(nextForm.emailId !== undefined ? { email: nextForm.emailId } : {}),
+      ...(nextForm.current_mobile !== undefined ? { mobile: nextForm.current_mobile } : {}),
+      ...(nextForm.current_city !== undefined ? { location: nextForm.current_city } : {}),
+      ...(nextDates.doj !== undefined ? { doj: nextDates.doj } : {}),
+      ...(nextForm.gender
+        ? { gender: nextForm.gender.charAt(0).toUpperCase() + nextForm.gender.slice(1) }
+        : {}),
+      ...(nextForm.bloodGrp ? { bloodGroup: nextForm.bloodGrp.toUpperCase() } : {}),
+    });
+  };
+
+  const handleFieldChange = (key: string, value: string) => {
+    const nextForm = { ...formValues, [key]: value };
+    setFormValues(nextForm);
+    notifyEmployeeChange(nextForm, dateValues);
+  };
+
+  const handleDateChange = (key: string, value: string) => {
+    const nextDates = { ...dateValues, [key]: value };
+    setDateValues(nextDates);
+    notifyEmployeeChange(formValues, nextDates);
+  };
   const [isFamilyDialogOpen, setIsFamilyDialogOpen] = useState(false);
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([
     { id: "1", name: "Rajeshkumar Patel", dob: "12/06/1980", gender: "Male", relation: "Father", occupation: "Retired", workInBank: "No", edpNo: "-", fullname: "Rajeshkumar Patel" },
@@ -320,7 +391,7 @@ export default function GeneralTab() {
         { key: "dob", type: "date", label: "Date of Birth*" },
         { key: "age", type: "number", label: "Age", placeholder: "Enter Age" },
         { key: "gender", type: "select", label: "Gender*", placeholder: "Select Gender", options: ["male", "female", "other"] },
-        { key: "bloodGrp", type: "select", label: "Blood Grp.*", placeholder: "Select Blood Group", options: ["a+", "b+", "o+", "ab+"] },
+        { key: "bloodGrp", type: "select", label: "Blood Grp.*", placeholder: "Select Blood Group", options: ["a+", "a-", "b+", "b-", "o+", "o-", "ab+", "ab-"] },
         { key: "maritalStatus", type: "select", label: "Marital Status*", placeholder: "Select Marital Status", options: ["single", "married", "divorced"] },
         { key: "nationality", type: "select", label: "Nationality*", placeholder: "Select Nationality", options: ["indian"] },
         { key: "religion", type: "text", label: "Religion", placeholder: "Enter Religion" },
@@ -428,14 +499,30 @@ export default function GeneralTab() {
                             field.labelInline ? (
                               <div className="flex flex-col gap-2 justify-end pb-1 h-full">
                                 <div className="flex items-center gap-2">
-                                  <Checkbox id={field.key} defaultChecked={field.defaultChecked} className="w-4 h-4 border-gray-300 rounded" />
+                                  <Checkbox
+                                    id={field.key}
+                                    checked={checkboxValues[field.key] ?? Boolean(field.defaultChecked)}
+                                    onCheckedChange={(checked) =>
+                                      setCheckboxValues((prev) => ({ ...prev, [field.key]: Boolean(checked) }))
+                                    }
+                                    disabled={readOnly || field.disabled}
+                                    className="w-4 h-4 border-gray-300 rounded"
+                                  />
                                   <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-300 leading-none">{field.label}</span>
                                 </div>
                               </div>
                             ) : (
                               <div className="flex flex-col gap-2 justify-end pb-1 h-full">
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{field.label}</Label>
-                                <Checkbox id={field.key} defaultChecked={field.defaultChecked} className="w-5 h-5 border-gray-300 rounded" />
+                                <Checkbox
+                                  id={field.key}
+                                  checked={checkboxValues[field.key] ?? Boolean(field.defaultChecked)}
+                                  onCheckedChange={(checked) =>
+                                    setCheckboxValues((prev) => ({ ...prev, [field.key]: Boolean(checked) }))
+                                  }
+                                  disabled={readOnly || field.disabled}
+                                  className="w-5 h-5 border-gray-300 rounded"
+                                />
                               </div>
                             )
                           ) : (
@@ -445,8 +532,12 @@ export default function GeneralTab() {
                               </Label>
 
                               {field.type === "select" ? (
-                                <Select defaultValue={field.defaultValue}>
-                                  <SelectTrigger className="w-full">
+                                <Select
+                                  value={formValues[field.key] ?? field.defaultValue ?? ""}
+                                  onValueChange={(val) => handleFieldChange(field.key, val)}
+                                  disabled={readOnly || field.disabled}
+                                >
+                                  <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
                                     <SelectValue placeholder={field.placeholder} />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -460,17 +551,19 @@ export default function GeneralTab() {
                               ) : field.type === "date" ? (
                                 <DatePickerInput
                                   value={dateValues[field.key] || ""}
-                                  onChange={(val) => setDateValues((p) => ({ ...p, [field.key]: val }))}
+                                  onChange={(val) => handleDateChange(field.key, val)}
                                   placeholder={field.placeholder}
-                                  className={`w-full ${field.className || ""}`}
-                                  disabled={field.disabled}
+                                  className={`w-full ${READONLY_CONTROL_CLASS} ${field.className || ""}`}
+                                  disabled={readOnly || field.disabled}
                                 />
                               ) : (
                                 <Input
                                   type={field.type}
+                                  value={formValues[field.key] ?? ""}
+                                  onChange={(e) => handleFieldChange(field.key, e.target.value)}
                                   placeholder={field.placeholder}
-                                  disabled={field.disabled}
-                                  className={field.className}
+                                  disabled={readOnly || field.disabled}
+                                  className={`${READONLY_CONTROL_CLASS} ${field.className || ""}`}
                                 />
                               )}
                             </>
@@ -499,7 +592,15 @@ export default function GeneralTab() {
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 xl:grid-cols-7 gap-4">
             {allowances.map((a) => (
               <div key={a.id} className="flex items-center gap-2">
-                <Checkbox id={a.id} defaultChecked={a.defaultChecked} className="w-4 h-4" />
+                <Checkbox
+                  id={a.id}
+                  checked={checkboxValues[a.id] ?? Boolean(a.defaultChecked)}
+                  onCheckedChange={(checked) =>
+                    setCheckboxValues((prev) => ({ ...prev, [a.id]: Boolean(checked) }))
+                  }
+                  disabled={readOnly}
+                  className="w-4 h-4"
+                />
                 <Label htmlFor={a.id} className="text-sm font-medium text-gray-700 dark:text-gray-300 cursor-pointer">{a.label}</Label>
               </div>
             ))}
@@ -528,16 +629,33 @@ export default function GeneralTab() {
             <div className="grid grid-cols-2 gap-4">
               {addressFields.map((f) => {
                 const isTextArea = f.type === "textArea";
+                const fieldKey = `current_${f.key}`;
                 return (
                   <div key={f.key} className={`flex flex-col gap-1.5 ${isTextArea ? "col-span-2" : ""}`}>
                     <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{f.label}</Label>
                     {f.type === "input" ? (
-                      <Input placeholder={f.placeholder} />
+                      <Input
+                        value={formValues[fieldKey] ?? ""}
+                        onChange={(e) => handleFieldChange(fieldKey, e.target.value)}
+                        placeholder={f.placeholder}
+                        disabled={readOnly}
+                        className={READONLY_CONTROL_CLASS}
+                      />
                     ) : f.type === "textArea" ? (
-                      <Textarea placeholder={f.placeholder} className="min-h-[80px] resize-none" />
+                      <Textarea
+                        value={formValues[fieldKey] ?? ""}
+                        onChange={(e) => handleFieldChange(fieldKey, e.target.value)}
+                        placeholder={f.placeholder}
+                        disabled={readOnly}
+                        className={`min-h-[80px] resize-none ${READONLY_CONTROL_CLASS}`}
+                      />
                     ) : (
-                      <Select>
-                        <SelectTrigger className="w-full">
+                      <Select
+                        value={formValues[fieldKey] ?? ""}
+                        onValueChange={(val) => handleFieldChange(fieldKey, val)}
+                        disabled={readOnly}
+                      >
+                        <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder={`Select ${f.label}`} />
                         </SelectTrigger>
                         <SelectContent>
@@ -570,23 +688,49 @@ export default function GeneralTab() {
           <div className="flex flex-col gap-4">
 
             <div className="flex items-center gap-2 pb-2">
-              <Checkbox id="sameAsPermanent" className="w-4 h-4 border-gray-300 rounded" />
+              <Checkbox
+                id="sameAsPermanent"
+                checked={sameAsCurrent}
+                onCheckedChange={(checked) => setSameAsCurrent(Boolean(checked))}
+                disabled={readOnly}
+                className="w-4 h-4 border-gray-300 rounded"
+              />
               <Label htmlFor="sameAsPermanent" className="text-sm font-semibold text-gray-600 dark:text-gray-300 cursor-pointer">Same as Current Address</Label>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               {addressFields.map((f) => {
                 const isTextArea = f.type === "textArea";
+                const fieldKey = `perm_${f.key}`;
+                const value = sameAsCurrent
+                  ? (formValues[`current_${f.key}`] ?? "")
+                  : (formValues[fieldKey] ?? "");
                 return (
                   <div key={f.key} className={`flex flex-col gap-1.5 ${isTextArea ? "col-span-2" : ""}`}>
                     <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">{f.label}</Label>
                     {f.type === "input" ? (
-                      <Input placeholder={f.placeholder} />
+                      <Input
+                        value={value}
+                        onChange={(e) => handleFieldChange(fieldKey, e.target.value)}
+                        placeholder={f.placeholder}
+                        disabled={readOnly || sameAsCurrent}
+                        className={READONLY_CONTROL_CLASS}
+                      />
                     ) : f.type === "textArea" ? (
-                      <Textarea placeholder={f.placeholder} className="min-h-[80px] resize-none" />
+                      <Textarea
+                        value={value}
+                        onChange={(e) => handleFieldChange(fieldKey, e.target.value)}
+                        placeholder={f.placeholder}
+                        disabled={readOnly || sameAsCurrent}
+                        className={`min-h-[80px] resize-none ${READONLY_CONTROL_CLASS}`}
+                      />
                     ) : (
-                      <Select>
-                        <SelectTrigger className="w-full">
+                      <Select
+                        value={value}
+                        onValueChange={(val) => handleFieldChange(fieldKey, val)}
+                        disabled={readOnly || sameAsCurrent}
+                      >
+                        <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder={`Select ${f.label}`} />
                         </SelectTrigger>
                         <SelectContent>

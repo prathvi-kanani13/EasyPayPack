@@ -381,7 +381,7 @@ export default function GradeDesignationMaster() {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div
                     className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate("/master")}
                 >
                     <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white" />
                     <div className="flex flex-col">

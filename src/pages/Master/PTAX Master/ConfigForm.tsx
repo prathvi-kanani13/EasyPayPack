@@ -212,9 +212,6 @@ export default function ConfigForm() {
             <h1 className="text-xl md:text-2xl font-bold text-[#202C4B] dark:text-white leading-tight">
               {id ? "Edit PTAX Configuration" : "Add PTAX Configuration"}
             </h1>
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              Master Data &gt; PTAX Master &gt; {id ? "Edit Configuration" : "Add Configuration"}
-            </span>
           </div>
         </div>
 

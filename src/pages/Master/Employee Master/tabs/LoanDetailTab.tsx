@@ -28,7 +28,7 @@ export interface LoanRecord {
   dueDate: string;
 }
 
-export default function LoanDetailTab() {
+export default function LoanDetailTab({ readOnly = false }: { readOnly?: boolean }) {
   const [loans, setLoans] = useState<LoanRecord[]>([
     {
       id: "1",
@@ -285,8 +285,9 @@ export default function LoanDetailTab() {
               type="button"
               variant="outline"
               size="icon"
+              disabled={readOnly}
               onClick={() => deleteLoan(row.original.id)}
-              className="h-9 w-9 rounded-lg text-red-700 hover:text-red-700 transition-all cursor-pointer"
+              className="h-9 w-9 rounded-lg text-red-700 hover:text-red-700 transition-all cursor-pointer disabled:opacity-40"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -294,7 +295,7 @@ export default function LoanDetailTab() {
         ),
       },
     ],
-    [deleteLoan, updateField]
+    [deleteLoan, readOnly, updateField]
   );
 
   const table = useReactTable({
@@ -317,7 +318,7 @@ export default function LoanDetailTab() {
         </div>
 
         {/* TanStack Table with DataTable styling wrapper */}
-        <div className="border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 mb-6">
+        <div className={`border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 mb-6 ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
           <DataTable
             table={table}
             isLoading={false}
@@ -328,31 +329,35 @@ export default function LoanDetailTab() {
             emptyState={
               <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
                 <p className="text-sm text-gray-500 dark:text-gray-400">No loan records added yet.</p>
-                <Button
-                  type="button"
-                  variant="link"
-                  onClick={addNewLoan}
-                  className="text-theme font-semibold mt-1 hover:text-theme/80"
-                >
-                  Add your first loan
-                </Button>
+                {!readOnly && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={addNewLoan}
+                    className="text-theme font-semibold mt-1 hover:text-theme/80"
+                  >
+                    Add your first loan
+                  </Button>
+                )}
               </div>
             }
           />
         </div>
 
         {/* Add Loan Button */}
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={addNewLoan}
-            className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-5 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
-          >
-            <Plus className="h-4 w-4 stroke-[3px]" />
-            Add Loan
-          </Button>
-        </div>
+        {!readOnly && (
+          <div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={addNewLoan}
+              className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-5 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
+            >
+              <Plus className="h-4 w-4 stroke-[3px]" />
+              Add Loan
+            </Button>
+          </div>
+        )}
       </Card>
     </div>
   );

@@ -216,9 +216,6 @@ export default function SalaryHead() {
                     <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white mt-0.5" />
                     <div className="flex flex-col">
                         <h1 className="text-xl font-bold text-[#202C4B] dark:text-white leading-tight">Edit Salary Head</h1>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                            Master Data &gt; Salary Head Master &gt; Edit Salary Head
-                        </span>
                     </div>
                 </div>
 

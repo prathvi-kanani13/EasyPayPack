@@ -10,130 +10,18 @@ import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
 import { getCoreRowModel, getPaginationRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import { ArrowLeft, Eye, FileText, Search, Upload, X } from "lucide-react";
+import { ArrowLeft, Edit2, Eye, FileText, Search, Upload, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { useLayoutWidth } from "@/layout/Layout";
 import { useAlert } from "@/context/AlertContext";
-import EmployeeCard from "./Components/EmployeeCard";
 import { ImportDialog } from "@/components/ImportDialog";
 import { downloadSampleExcel } from "@/utils/excelImport";
-
-interface Employee {
-    id: string;
-    code: string;
-    name: string;
-    email: string;
-    mobile: string;
-    designation: string;
-    department: string;
-    location: string;
-    doj: string;
-    status: string;
-    reportingManager: string;
-    gender: string;
-    bloodGroup: string;
-    employeeType: string;
-    workStatus: string;
-}
-
-const employeeData: Employee[] = [
-    {
-        id: "1",
-        code: "EMP248",
-        name: "Rohan Mehta",
-        email: "rohan.mehta@easypaypack.com",
-        mobile: "9876543210",
-        designation: "Senior Software Engineer",
-        department: "Engineering",
-        location: "Noida",
-        doj: "15-05-2025",
-        status: "Active",
-        reportingManager: "John Doe",
-        gender: "Male",
-        bloodGroup: "O+",
-        employeeType: "Full Time",
-        workStatus: "Active",
-    },
-    {
-        id: "2",
-        code: "EMP247",
-        name: "Sneha Kapoor",
-        email: "sneha.kapoor@easypaypack.com",
-        mobile: "9876543211",
-        designation: "HR Executive",
-        department: "Human Resources",
-        location: "Delhi",
-        doj: "14-05-2025",
-        status: "Active",
-        reportingManager: "Sarah Smith",
-        gender: "Female",
-        bloodGroup: "B+",
-        employeeType: "Full Time",
-        workStatus: "Active",
-    },
-    {
-        id: "3",
-        code: "EMP246",
-        name: "Arjun Verma",
-        email: "arjun.verma@easypaypack.com",
-        mobile: "9876543212",
-        designation: "Data Analyst",
-        department: "Analytics",
-        location: "Bangalore",
-        doj: "12-05-2025",
-        status: "Active",
-        reportingManager: "Mike Johnson",
-        gender: "Male",
-        bloodGroup: "A+",
-        employeeType: "Full Time",
-        workStatus: "Active",
-    },
-    {
-        id: "4",
-        code: "EMP245",
-        name: "Neha Singh",
-        email: "neha.singh@easypaypack.com",
-        mobile: "9876543213",
-        designation: "UI/UX Designer",
-        department: "Design",
-        location: "Noida",
-        doj: "10-05-2025",
-        status: "Active",
-        reportingManager: "Emma Wilson",
-        gender: "Female",
-        bloodGroup: "O-",
-        employeeType: "Full Time",
-        workStatus: "Active",
-    },
-    {
-        id: "5",
-        code: "EMP244",
-        name: "Vikram Patel",
-        email: "vikram.patel@easypaypack.com",
-        mobile: "9876543214",
-        designation: "DevOps Engineer",
-        department: "Engineering",
-        location: "Pune",
-        doj: "08-05-2025",
-        status: "Active",
-        reportingManager: "David Brown",
-        gender: "Male",
-        bloodGroup: "B-",
-        employeeType: "Full Time",
-        workStatus: "Active",
-    },
-];
+import { type Employee, getStoredEmployees, saveStoredEmployees } from "./employeeStore";
 
 export default function EmployeeMaster() {
     const navigate = useNavigate();
     const { showAlert } = useAlert();
-    const width = useLayoutWidth();
-    const isMobile = width <= 768;
 
-    const [employees, setEmployees] = useState<Employee[]>(employeeData);
-    const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [employees, setEmployees] = useState<Employee[]>(() => getStoredEmployees());
     const [importDialogOpen, setImportDialogOpen] = useState(false);
 
     const employeeSampleHeaders = [
@@ -323,18 +211,33 @@ export default function EmployeeMaster() {
                             className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
-                                setSelectedEmployee(row.original);
-                                setIsSidebarOpen(true);
+                                navigate(`/employee/view/${row.original.id}`, {
+                                    state: { employee: row.original, mode: "view" },
+                                });
                             }}
-                            title="View Details"
+                            title="View Employee"
                         >
                             <Eye className="w-4 h-4" />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/employee/edit/${row.original.id}`, {
+                                    state: { employee: row.original, mode: "edit" },
+                                });
+                            }}
+                            title="Edit Employee"
+                        >
+                            <Edit2 className="w-4 h-4" />
                         </Button>
                     </div>
                 ),
             },
         ],
-        []
+        [navigate]
     );
 
     const table = useReactTable({
@@ -389,18 +292,6 @@ export default function EmployeeMaster() {
         setWorkStatusFilter("");
     };
 
-    const handleUpdateEmployee = (updatedEmployee: Employee) => {
-        setEmployees((prev) =>
-            prev.map((emp) => (emp.id === updatedEmployee.id ? updatedEmployee : emp))
-        );
-        showAlert({
-            title: "Success",
-            description: "Employee details updated successfully.",
-            variant: "success",
-        });
-        setIsSidebarOpen(false);
-    };
-
     const handleImportEmployees = (rows: Record<string, string>[], fileName: string) => {
         if (rows.length === 0) {
             showAlert({
@@ -429,7 +320,11 @@ export default function EmployeeMaster() {
             workStatus: row.workstatus || "Active",
         }));
 
-        setEmployees((prev) => [...imported, ...prev]);
+        setEmployees((prev) => {
+            const next = [...imported, ...prev];
+            saveStoredEmployees(next);
+            return next;
+        });
         setPageIndex(0);
         showAlert({
             title: "Import Successful",
@@ -443,7 +338,7 @@ export default function EmployeeMaster() {
             <div className="flex items-center flex-wrap gap-4">
                 <div
                     className="flex items-center gap-3 cursor-pointer"
-                    onClick={() => navigate(-1)}
+                    onClick={() => navigate("/master")}
                 >
                     <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white" />
                     <div className="flex flex-col">
@@ -473,9 +368,8 @@ export default function EmployeeMaster() {
                 </div>
             </div>
 
-            <div className="flex flex-col lg:flex-row gap-4">
-                {/* Main Content Area */}
-                <div className={`flex-1 flex flex-col gap-4 transition-all duration-300 ${isSidebarOpen ? "lg:w-2/3" : "w-full"}`}>
+            <div className="flex flex-col gap-4">
+                <div className="flex-1 flex flex-col gap-4 w-full">
                     <Card className="p-4 rounded-sm shadow-sm bg-white dark:bg-background border dark:border-gray-700 gap-4">
                         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
 
@@ -707,33 +601,6 @@ export default function EmployeeMaster() {
                         </div>
                     </Card>
                 </div>
-
-                {/* Details Sidebar */}
-                {isSidebarOpen && selectedEmployee && (isMobile ?
-                    (
-                        <Dialog open={isSidebarOpen} onOpenChange={setIsSidebarOpen}>
-                            <DialogContent className="max-h-[90vh] overflow-auto p-0 gap-0">
-                                <EmployeeCard
-                                    selectedEmployee={selectedEmployee}
-                                    setIsSidebarOpen={setIsSidebarOpen}
-                                    onUpdate={handleUpdateEmployee}
-                                    isMobile={isMobile}
-                                />
-                            </DialogContent>
-                        </Dialog>
-                    ) :
-                    (
-                        <div className="w-full lg:w-100 animate-in slide-in-from-right duration-300 mb-2">
-                            <Card className="dark:bg-background rounded-lg border dark:border-gray-700 shadow-sm h-full flex flex-col">
-                                <EmployeeCard
-                                    selectedEmployee={selectedEmployee}
-                                    setIsSidebarOpen={setIsSidebarOpen}
-                                    onUpdate={handleUpdateEmployee}
-                                />
-                            </Card>
-                        </div>
-                    )
-                )}
             </div>
 
             <ImportDialog

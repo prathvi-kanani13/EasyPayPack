@@ -1,9 +1,8 @@
-import EmployeeDetailCard from "../EmployeeDetailCard";
 import PreviousScans from "../Components/PreviousScans";
 import AttachmentEditor from "../Components/AttachmentEditor";
 import { useLayoutWidth } from "@/layout/Layout";
 
-export default function LoanDetailTab() {
+export default function PhotoScanTab({ readOnly = false }: { readOnly?: boolean }) {
 
 
     const width = useLayoutWidth();
@@ -15,10 +14,7 @@ export default function LoanDetailTab() {
     const isLg = width >= breakpoints.lg;
 
     return (
-        <div className="flex flex-col gap-4">
-            {/* employee details card */}
-            <EmployeeDetailCard />
-
+        <div className={`flex flex-col gap-4 ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
             <div className={`flex gap-4 ${isLg ? 'flex-row' : 'flex-col'}`}>
                 {/* left  */}
                 <div className="flex-1 flex flex-col gap-4">

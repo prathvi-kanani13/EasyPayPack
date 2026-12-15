@@ -93,7 +93,14 @@ const isRecordEmpty = (record: PaySlipRecord): boolean => {
     );
 };
 
-const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref) {
+interface PaySlipTabProps {
+    readOnly?: boolean;
+}
+
+const PaySlipTab = forwardRef<PaySlipTabHandle, PaySlipTabProps>(function PaySlipTab(
+    { readOnly = false },
+    ref
+) {
     const [records, setRecords] = useState<PaySlipRecord[]>([createEmptyRecord()]);
     const [currentIndex, setCurrentIndex] = useState(0);
 
@@ -310,16 +317,18 @@ const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref)
                         </span>
                     </div>
 
-                    <Button
-                        type="button"
-                        onClick={handleAdd}
-                        disabled={hasUnsavedRecord}
-                        size="sm"
-                        className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        <Plus className="w-4 h-4" />
-                        Add
-                    </Button>
+                    {!readOnly && (
+                        <Button
+                            type="button"
+                            onClick={handleAdd}
+                            disabled={hasUnsavedRecord}
+                            size="sm"
+                            className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <Plus className="w-4 h-4" />
+                            Add
+                        </Button>
+                    )}
                 </div>
 
                 {/* 4-Column Responsive Grid matching the screenshot */}
@@ -336,6 +345,7 @@ const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref)
                                             id={field.key}
                                             checked={currentRecord.active}
                                             onCheckedChange={(checked) => updateField("active", Boolean(checked))}
+                                            disabled={readOnly}
                                             className="w-5 h-5 border-gray-300 rounded data-[state=checked]:bg-theme data-[state=checked]:border-theme"
                                         />
                                     </div>
@@ -349,8 +359,9 @@ const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref)
                                             <Select
                                                 value={currentRecord[field.key as PaySlipStringField]}
                                                 onValueChange={(val) => updateField(field.key as PaySlipStringField, val)}
+                                                disabled={readOnly || field.disabled}
                                             >
-                                                <SelectTrigger className="w-full">
+                                                <SelectTrigger className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
                                                     <SelectValue placeholder={field.placeholder} />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -366,8 +377,8 @@ const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref)
                                                 value={currentRecord[field.key as PaySlipStringField]}
                                                 onChange={(val) => updateField(field.key as PaySlipStringField, val)}
                                                 placeholder={field.placeholder}
-                                                className="w-full"
-                                                disabled={field.disabled}
+                                                className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default"
+                                                disabled={readOnly || field.disabled}
                                             />
                                         ) : (
                                             <Input
@@ -375,8 +386,8 @@ const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref)
                                                 value={currentRecord[field.key as PaySlipStringField]}
                                                 onChange={(e) => updateField(field.key as PaySlipStringField, e.target.value)}
                                                 placeholder={field.placeholder}
-                                                disabled={field.disabled}
-                                                className="w-full"
+                                                disabled={readOnly || field.disabled}
+                                                className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default disabled:caret-transparent"
                                             />
                                         )}
                                     </>

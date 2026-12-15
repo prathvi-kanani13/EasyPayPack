@@ -115,6 +115,8 @@ function App() {
           <Route path="/employee">
             <Route path="master" element={<EmployeeMaster />} />
             <Route path="add" element={<AddEmployee />} />
+            <Route path="view/:id" element={<AddEmployee />} />
+            <Route path="edit/:id" element={<AddEmployee />} />
           </Route>
 
           <Route path="/grade-designation">

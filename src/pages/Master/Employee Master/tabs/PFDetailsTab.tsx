@@ -20,7 +20,7 @@ interface FieldConfig {
     className?: string;
 }
 
-export default function PFDetailsTab() {
+export default function PFDetailsTab({ readOnly = false }: { readOnly?: boolean }) {
     const [dateValues, setDateValues] = useState<Record<string, string>>({});
     const [notProperDate, setNotProperDate] = useState(false);
 
@@ -89,6 +89,7 @@ export default function PFDetailsTab() {
                             id={field.key}
                             checked={notProperDate}
                             onCheckedChange={(checked) => setNotProperDate(!!checked)}
+                            disabled={readOnly}
                             className="w-5 h-5 border-gray-300 rounded"
                         />
                     </div>
@@ -99,8 +100,8 @@ export default function PFDetailsTab() {
                         </Label>
 
                         {field.type === "select" ? (
-                            <Select>
-                                <SelectTrigger className="w-full">
+                            <Select disabled={readOnly}>
+                                <SelectTrigger className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
                                     <SelectValue placeholder={field.placeholder} />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -116,13 +117,15 @@ export default function PFDetailsTab() {
                                 value={dateValues[field.key] || ""}
                                 onChange={(val) => setDateValues((p) => ({ ...p, [field.key]: val }))}
                                 placeholder={field.placeholder}
-                                className="w-full"
+                                disabled={readOnly}
+                                className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default"
                             />
                         ) : (
                             <Input
                                 type={field.type}
                                 placeholder={field.placeholder}
-                                className="w-full"
+                                disabled={readOnly}
+                                className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default disabled:caret-transparent"
                             />
                         )}
                     </>

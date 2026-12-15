@@ -1,5 +1,4 @@
 import { useState, useMemo, useCallback } from "react";
-import EmployeeDetailCard from "../EmployeeDetailCard";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -112,7 +111,7 @@ const initialNominees: Nominee[] = [
 
 // NomineesTab displays an editable nominee summary table, allowing HR users to
 // add, modify, and delete nominees for an employee with integrated form validation.
-export default function NomineesTab() {
+export default function NomineesTab({ readOnly = false }: { readOnly?: boolean }) {
   const [nominees, setNominees] = useState<Nominee[]>(initialNominees);
 
   // Add a new empty row to the nominee table list
@@ -432,8 +431,9 @@ export default function NomineesTab() {
               type="button"
               variant="outline"
               size="icon"
+              disabled={readOnly}
               onClick={() => handleDeleteRow(row.original.id)}
-              className="h-8 w-8 rounded-lg text-red-700 hover:text-red-700 transition-all"
+              className="h-8 w-8 rounded-lg text-red-700 hover:text-red-700 transition-all disabled:opacity-40"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -441,7 +441,7 @@ export default function NomineesTab() {
         ),
       },
     ],
-    [handleDeleteRow, handleInputChange]
+    [handleDeleteRow, handleInputChange, readOnly]
   );
 
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -459,13 +459,10 @@ export default function NomineesTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Employee Detail Card */}
-      <EmployeeDetailCard />
-
       {/* Nominees Data Grid Card */}
       <Card className="rounded-md border dark:border-gray-800 py-0 overflow-hidden">
         <CardContent className="flex flex-col gap-4 px-0">
-          <div className="border-b border-border">
+          <div className={`border-b border-border ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
             <DataTable
               table={table}
               isLoading={false}
@@ -476,18 +473,19 @@ export default function NomineesTab() {
             />
           </div>
 
-          {/* Add New Nominee Button */}
-          <div className="px-4">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={handleAddRow}
-              className="w-full border-dashed border-theme-secondary/50 dark:border-theme-secondary/50 text-theme-secondary dark:text-theme-secondary"
-            >
-              <Plus className="h-4 w-4" />
-              Add New Nominee
-            </Button>
-          </div>
+          {!readOnly && (
+            <div className="px-4">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={handleAddRow}
+                className="w-full border-dashed border-theme-secondary/50 dark:border-theme-secondary/50 text-theme-secondary dark:text-theme-secondary"
+              >
+                <Plus className="h-4 w-4" />
+                Add New Nominee
+              </Button>
+            </div>
+          )}
         </CardContent>
 
         {/* Card Footer matching the requested layout */}
