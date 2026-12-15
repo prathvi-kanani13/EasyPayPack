@@ -130,14 +130,17 @@ export default function GeneralTab() {
     },
   ]);
   const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
-  const [policyDetails, setPolicyDetails] = useState<PolicyDetail>({
-    edilNo: "",
-    edilPolicyNo: "",
-    licNo: "",
-    licPolicyNo: "",
-    gratuityNo: "",
-    gratuityPolicyNo: "",
-  });
+  const [policyDetails, setPolicyDetails] = useState<PolicyDetail[]>([
+    {
+      id: "1",
+      edilNo: "EDIL-1024",
+      edilPolicyNo: "EDLP-90871",
+      licNo: "LIC-445210",
+      licPolicyNo: "LICP-774120",
+      gratuityNo: "GRT-3091",
+      gratuityPolicyNo: "GRTP-55820",
+    },
+  ]);
   const [isPromotionDialogOpen, setIsPromotionDialogOpen] = useState(false);
   const [promotionDetails, setPromotionDetails] = useState<PromotionDetail[]>([
     {
@@ -748,9 +751,9 @@ export default function GeneralTab() {
       <PolicyDetailsDialog
         open={isPolicyDialogOpen}
         onOpenChange={setIsPolicyDialogOpen}
-        policy={policyDetails}
-        onSave={(policy) => {
-          setPolicyDetails(policy);
+        policies={policyDetails}
+        onSave={(items) => {
+          setPolicyDetails(items);
           setIsPolicyDialogOpen(false);
         }}
       />
