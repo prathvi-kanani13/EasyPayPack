@@ -55,6 +55,17 @@ function calculateExperienceYears(fromDate: string, toDate: string): string | nu
     return years.toFixed(1);
 }
 
+const inputClass =
+    "h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg text-sm";
+
+const labelClass = "text-xs font-semibold text-gray-700 dark:text-gray-300";
+
+const sectionCardClass =
+    "rounded-xl border border-gray-200/80 dark:border-zinc-800 bg-gray-50/40 dark:bg-zinc-900/30 p-4 space-y-3.5";
+
+const sectionTitleClass =
+    "text-xs font-bold uppercase tracking-wider text-theme border-b border-gray-200/70 dark:border-zinc-800 pb-2";
+
 export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: MoreDetailsDialogProps) {
     const [draftDetail, setDraftDetail] = useState<MoreDetail>(moreDetail);
     const [prevOpen, setPrevOpen] = useState(open);
@@ -87,27 +98,22 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
         onSave(draftDetail);
     };
 
-    const inputClass =
-        "h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg";
-
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="max-w-[95vw] md:max-w-5xl rounded-sm p-4 overflow-hidden flex flex-col max-h-[90vh] bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800">
-                <DialogHeader className="flex flex-col gap-2 border-b border-gray-100 dark:border-zinc-800 pb-4 mb-2">
-                    <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
+            <DialogContent className="max-w-[95vw] sm:max-w-2xl rounded-xl p-5 overflow-hidden flex flex-col max-h-[88vh] bg-white dark:bg-zinc-950 border border-gray-200 dark:border-zinc-800">
+                <DialogHeader className="flex flex-col gap-1 border-b border-gray-100 dark:border-zinc-800 pb-3.5 mb-1">
+                    <DialogTitle className="text-lg font-bold text-gray-900 dark:text-white">
                         More Detail
                     </DialogTitle>
                 </DialogHeader>
 
-                <div className="flex-1 overflow-y-auto pr-1 space-y-6 py-2">
+                <div className="flex-1 overflow-y-auto pr-1 space-y-4 py-2">
                     {/* Section 1: Previous Experience Detail */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 border-b border-gray-100 dark:border-zinc-800 pb-2">
-                            Previous Experience Detail
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div className={sectionCardClass}>
+                        <h3 className={sectionTitleClass}>Previous Experience Detail</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
+                                <Label className={labelClass}>
                                     Previous Company Name<span className="text-red-500 font-bold ml-0.5">*</span>
                                 </Label>
                                 <Input
@@ -118,9 +124,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Previous Company Add
-                                </Label>
+                                <Label className={labelClass}>Previous Company Add</Label>
                                 <Input
                                     value={draftDetail.previousCompanyAdd}
                                     onChange={(e) => updateField("previousCompanyAdd", e.target.value)}
@@ -129,51 +133,41 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Experience From
-                                </Label>
+                                <Label className={labelClass}>Experience From</Label>
                                 <DatePickerInput
                                     value={draftDetail.experienceFrom}
                                     onChange={(val) => updateField("experienceFrom", val)}
                                     placeholder="Select Date"
-                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 rounded-lg"
+                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-lg"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Exp. To
-                                </Label>
+                                <Label className={labelClass}>Exp. To</Label>
                                 <DatePickerInput
                                     value={draftDetail.expTo}
                                     onChange={(val) => updateField("expTo", val)}
                                     placeholder="Select Date"
-                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 rounded-lg"
+                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-lg"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Experience in Year
-                                </Label>
+                                <Label className={labelClass}>Experience in Year</Label>
                                 <Input
                                     value={draftDetail.experienceInYear}
                                     onChange={(e) => updateField("experienceInYear", e.target.value)}
                                     placeholder="0.0"
-                                    className={`${inputClass} text-right bg-gray-50 dark:bg-zinc-900`}
+                                    className={`${inputClass} text-right bg-gray-100/70 dark:bg-zinc-900`}
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Section 2: Other Detail */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 border-b border-gray-100 dark:border-zinc-800 pb-2">
-                            Other Detail
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div className={sectionCardClass}>
+                        <h3 className={sectionTitleClass}>Other Detail</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Previous Designation
-                                </Label>
+                                <Label className={labelClass}>Previous Designation</Label>
                                 <Input
                                     value={draftDetail.previousDesignation}
                                     onChange={(e) => updateField("previousDesignation", e.target.value)}
@@ -182,9 +176,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Dispensary
-                                </Label>
+                                <Label className={labelClass}>Dispensary</Label>
                                 <Input
                                     value={draftDetail.dispensary}
                                     onChange={(e) => updateField("dispensary", e.target.value)}
@@ -192,10 +184,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5 lg:col-span-2">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Educational Qualification
-                                </Label>
+                            <div className="flex flex-col gap-1.5">
+                                <Label className={labelClass}>Educational Qualification</Label>
                                 <Input
                                     value={draftDetail.educationalQualification}
                                     onChange={(e) => updateField("educationalQualification", e.target.value)}
@@ -203,11 +193,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Other Edu. Qualification
-                                </Label>
+                                <Label className={labelClass}>Other Edu. Qualification</Label>
                                 <Input
                                     value={draftDetail.otherEduQualification}
                                     onChange={(e) => updateField("otherEduQualification", e.target.value)}
@@ -216,9 +203,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Other Earning(Add in Basic)
-                                </Label>
+                                <Label className={labelClass}>Other Earning(Add in Basic)</Label>
                                 <Input
                                     value={draftDetail.otherEarning}
                                     onChange={(e) => updateField("otherEarning", e.target.value)}
@@ -226,10 +211,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5 lg:col-span-2">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    IFSC Code
-                                </Label>
+                            <div className="flex flex-col gap-1.5">
+                                <Label className={labelClass}>IFSC Code</Label>
                                 <Input
                                     value={draftDetail.ifscCode}
                                     onChange={(e) => updateField("ifscCode", e.target.value)}
@@ -237,11 +220,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={`${inputClass} uppercase`}
                                 />
                             </div>
-
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Mother Tongue
-                                </Label>
+                                <Label className={labelClass}>Mother Tongue</Label>
                                 <Input
                                     value={draftDetail.motherTongue}
                                     onChange={(e) => updateField("motherTongue", e.target.value)}
@@ -250,9 +230,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Identification Mark
-                                </Label>
+                                <Label className={labelClass}>Identification Mark</Label>
                                 <Input
                                     value={draftDetail.identificationMark}
                                     onChange={(e) => updateField("identificationMark", e.target.value)}
@@ -260,10 +238,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5 lg:col-span-2">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Old Name
-                                </Label>
+                            <div className="flex flex-col gap-1.5">
+                                <Label className={labelClass}>Old Name</Label>
                                 <Input
                                     value={draftDetail.oldName}
                                     onChange={(e) => updateField("oldName", e.target.value)}
@@ -271,22 +247,17 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Marriage Date
-                                </Label>
+                                <Label className={labelClass}>Marriage Date</Label>
                                 <DatePickerInput
                                     value={draftDetail.marriageDate}
                                     onChange={(val) => updateField("marriageDate", val)}
                                     placeholder="Select Date"
-                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 rounded-lg"
+                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-lg"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Provisional Id
-                                </Label>
+                                <Label className={labelClass}>Provisional Id</Label>
                                 <Input
                                     value={draftDetail.provisionalId}
                                     onChange={(e) => updateField("provisionalId", e.target.value)}
@@ -295,9 +266,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Transport All. Amount
-                                </Label>
+                                <Label className={labelClass}>Transport All. Amount</Label>
                                 <Input
                                     type="number"
                                     step="0.01"
@@ -307,35 +276,17 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={`${inputClass} text-right`}
                                 />
                             </div>
-                            <div className="flex flex-col gap-1.5 justify-center">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    HRA Accommodation
-                                </Label>
-                                <div className="flex items-center h-9">
-                                    <Checkbox
-                                        id="hraAccommodation"
-                                        checked={draftDetail.hraAccommodation}
-                                        onCheckedChange={(checked) => updateField("hraAccommodation", Boolean(checked))}
-                                        className="h-4 w-4 data-[state=checked]:bg-theme data-[state=checked]:border-theme"
-                                    />
-                                </div>
-                            </div>
-
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Promotion Date
-                                </Label>
+                                <Label className={labelClass}>Promotion Date</Label>
                                 <DatePickerInput
                                     value={draftDetail.promotionDate}
                                     onChange={(val) => updateField("promotionDate", val)}
                                     placeholder="Select Date"
-                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 rounded-lg"
+                                    className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 rounded-lg"
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Auth. Signatory Code
-                                </Label>
+                                <Label className={labelClass}>Auth. Signatory Code</Label>
                                 <Input
                                     value={draftDetail.authSignatoryCode}
                                     onChange={(e) => updateField("authSignatoryCode", e.target.value)}
@@ -344,9 +295,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Sanctioned Auth 1
-                                </Label>
+                                <Label className={labelClass}>Sanctioned Auth 1</Label>
                                 <Input
                                     value={draftDetail.sanctionedAuth1}
                                     onChange={(e) => updateField("sanctionedAuth1", e.target.value)}
@@ -355,9 +304,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Appraisal Level
-                                </Label>
+                                <Label className={labelClass}>Appraisal Level</Label>
                                 <Input
                                     value={draftDetail.appraisalLevel}
                                     onChange={(e) => updateField("appraisalLevel", e.target.value)}
@@ -365,11 +312,8 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
-
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Sanctioned Auth 2
-                                </Label>
+                                <Label className={labelClass}>Sanctioned Auth 2</Label>
                                 <Input
                                     value={draftDetail.sanctionedAuth2}
                                     onChange={(e) => updateField("sanctionedAuth2", e.target.value)}
@@ -378,9 +322,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Reference By
-                                </Label>
+                                <Label className={labelClass}>Reference By</Label>
                                 <Input
                                     value={draftDetail.referenceBy}
                                     onChange={(e) => updateField("referenceBy", e.target.value)}
@@ -389,9 +331,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Authorized By
-                                </Label>
+                                <Label className={labelClass}>Authorized By</Label>
                                 <Input
                                     value={draftDetail.authorizedBy}
                                     onChange={(e) => updateField("authorizedBy", e.target.value)}
@@ -400,9 +340,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Reporting Person
-                                </Label>
+                                <Label className={labelClass}>Reporting Person</Label>
                                 <Input
                                     value={draftDetail.reportingPerson}
                                     onChange={(e) => updateField("reportingPerson", e.target.value)}
@@ -410,19 +348,34 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                     className={inputClass}
                                 />
                             </div>
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="hraAccommodation" className={labelClass}>
+                                    HRA Accommodation
+                                </Label>
+                                <label
+                                    htmlFor="hraAccommodation"
+                                    className="flex items-center justify-between h-9 px-3 rounded-lg border border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 cursor-pointer"
+                                >
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                                        {draftDetail.hraAccommodation ? "Yes" : "No"}
+                                    </span>
+                                    <Checkbox
+                                        id="hraAccommodation"
+                                        checked={draftDetail.hraAccommodation}
+                                        onCheckedChange={(checked) => updateField("hraAccommodation", Boolean(checked))}
+                                        className="h-4 w-4 data-[state=checked]:bg-theme data-[state=checked]:border-theme"
+                                    />
+                                </label>
+                            </div>
                         </div>
                     </div>
 
                     {/* Section 3: Notice Period Detail */}
-                    <div className="space-y-3">
-                        <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200 border-b border-gray-100 dark:border-zinc-800 pb-2">
-                            Notice Period Detail
-                        </h3>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className={sectionCardClass}>
+                        <h3 className={sectionTitleClass}>Notice Period Detail</h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Probation Notice Days
-                                </Label>
+                                <Label className={labelClass}>Probation Notice Days</Label>
                                 <Input
                                     value={draftDetail.probationNoticeDays}
                                     onChange={(e) => updateField("probationNoticeDays", e.target.value)}
@@ -431,9 +384,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Probation Period
-                                </Label>
+                                <Label className={labelClass}>Probation Period</Label>
                                 <Input
                                     value={draftDetail.probationPeriod}
                                     onChange={(e) => updateField("probationPeriod", e.target.value)}
@@ -442,9 +393,7 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300">
-                                    Notice Period
-                                </Label>
+                                <Label className={labelClass}>Notice Period</Label>
                                 <Input
                                     value={draftDetail.noticePeriod}
                                     onChange={(e) => updateField("noticePeriod", e.target.value)}
@@ -453,23 +402,23 @@ export function MoreDetailsDialog({ open, onOpenChange, moreDetail, onSave }: Mo
                                 />
                             </div>
                         </div>
-                        <p className="text-xs font-medium text-gray-600 dark:text-gray-400">
+                        <p className="text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/70 dark:border-amber-900/40 rounded-lg px-3 py-2">
                             Note : Please mention period after number. ex 3 days, 1 Month
                         </p>
                     </div>
                 </div>
 
-                <DialogFooter className="justify-end gap-2 pt-4 mt-2 border-t border-gray-100 dark:border-zinc-800">
+                <DialogFooter className="justify-end gap-2 pt-3.5 mt-1 border-t border-gray-100 dark:border-zinc-800">
                     <Button
                         variant="outline"
                         onClick={handleCancel}
-                        className="rounded-lg px-4 h-10 font-medium"
+                        className="rounded-lg px-4 h-9 font-medium"
                     >
                         Cancel
                     </Button>
                     <Button
                         onClick={handleSaveChanges}
-                        className="bg-theme hover:bg-theme/90 text-white shadow-sm rounded-lg px-5 h-10 font-medium"
+                        className="bg-theme hover:bg-theme/90 text-white shadow-sm rounded-lg px-5 h-9 font-medium"
                     >
                         Save Changes
                     </Button>
