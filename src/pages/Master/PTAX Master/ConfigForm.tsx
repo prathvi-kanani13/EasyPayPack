@@ -361,17 +361,18 @@ export default function ConfigForm() {
             },
             {
               id: "actions",
-              header: "Action",
+              header: "Actions",
               cell: (info) => (
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/20 cursor-pointer"
+                  className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
                   onClick={() => {
                     const updated = values.slabs.filter((_, i) => i !== info.row.index);
                     setFieldValue("slabs", updated);
                   }}
+                  title="Delete"
                 >
                   <Trash2 className="w-4 h-4" />
                 </Button>

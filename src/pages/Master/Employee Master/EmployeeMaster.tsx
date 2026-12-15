@@ -271,20 +271,21 @@ export default function EmployeeMaster() {
             },
             {
                 id: "actions",
-                header: "ACTIONS",
+                header: "Actions",
                 cell: ({ row }) => (
-                    <div className="flex items-center">
+                    <div className="flex items-center gap-2">
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 p-0 text-slate-400 hover:text-theme"
+                            className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedEmployee(row.original);
                                 setIsSidebarOpen(true);
                             }}
+                            title="View Details"
                         >
-                            <Eye size={16} />
+                            <Eye className="w-4 h-4" />
                         </Button>
                     </div>
                 ),

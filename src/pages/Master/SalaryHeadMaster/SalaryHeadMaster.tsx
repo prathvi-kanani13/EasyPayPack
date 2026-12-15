@@ -234,39 +234,42 @@ export default function SalaryHeadMaster() {
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
                         <Button
-                            size="icon-sm"
+                            size="icon"
                             variant="ghost"
-                            className="h-8 w-8 text-slate-500 hover:text-theme dark:hover:bg-slate-800"
+                            className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedHead(row.original);
                                 setIsEditMode(false);
                                 setIsSidebarOpen(true);
                             }}
+                            title="View Details"
                         >
                             <Eye className="w-4 h-4" />
                         </Button>
                         <Button
-                            size="icon-sm"
+                            size="icon"
                             variant="ghost"
-                            className="h-8 w-8 text-slate-500 hover:text-theme dark:hover:bg-slate-800"
+                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 setSelectedHead(row.original);
                                 setIsEditMode(true);
                                 setIsSidebarOpen(true);
                             }}
+                            title="Edit"
                         >
                             <Edit2 className="w-4 h-4" />
                         </Button>
                         <Button
-                            size="icon-sm"
+                            size="icon"
                             variant="ghost"
-                            className="h-8 w-8 text-slate-400 hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/20"
+                            className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 confirmDelete(row.original.id);
                             }}
+                            title="Delete"
                         >
                             <Trash2 className="w-4 h-4" />
                         </Button>
@@ -473,7 +476,8 @@ export default function SalaryHeadMaster() {
                                                                 setIsEditMode(false);
                                                                 setIsSidebarOpen(true);
                                                             }}
-                                                            className="h-7 w-7 text-slate-400 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md"
+                                                            className="h-7 w-7 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
+                                                            title="View Details"
                                                         >
                                                             <Eye className="w-3.5 h-3.5" />
                                                         </Button>
@@ -486,7 +490,8 @@ export default function SalaryHeadMaster() {
                                                                 setIsEditMode(true);
                                                                 setIsSidebarOpen(true);
                                                             }}
-                                                            className="h-7 w-7 text-slate-400 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md"
+                                                            className="h-7 w-7 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
+                                                            title="Edit"
                                                         >
                                                             <Edit2 className="w-3.5 h-3.5" />
                                                         </Button>
@@ -497,7 +502,8 @@ export default function SalaryHeadMaster() {
                                                                 e.stopPropagation();
                                                                 confirmDelete(item.id);
                                                             }}
-                                                            className="h-7 w-7 text-slate-400 hover:text-destructive hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md"
+                                                            className="h-7 w-7 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
+                                                            title="Delete"
                                                         >
                                                             <Trash2 className="w-3.5 h-3.5" />
                                                         </Button>

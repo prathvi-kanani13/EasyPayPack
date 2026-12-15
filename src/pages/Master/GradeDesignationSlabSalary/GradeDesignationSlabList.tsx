@@ -169,23 +169,23 @@ export default function GradeDesignationSlabList() {
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-slate-400 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
+                            className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                             onClick={() => navigate("/grade-designation/slab-salary", { state: { grade: row.original.grade, designation: row.original.designation, status: row.original.status, effectiveDate: row.original.effectiveDate, mode: "view" } })}
                             title="View Details"
                         >
-                            <Eye className="w-3.5 h-3.5" />
+                            <Eye className="w-4 h-4" />
                         </Button>
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-yellow-600 hover:text-yellow-600 rounded-md cursor-pointer"
+                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
                             onClick={() => {
                                 setSelectedRecord(row.original);
                                 setDialogOpen(true);
                             }}
                             title="Edit Master"
                         >
-                            <Edit2 className="w-3.5 h-3.5" />
+                            <Edit2 className="w-4 h-4" />
                         </Button>
                     </div>
                 )

@@ -216,25 +216,27 @@ export default function GradeDesignationSlabSalary() {
             },
             {
                 id: "actions",
-                header: () => <div className="text-center w-20 text-slate-500 font-bold uppercase tracking-wider text-xs">Actions</div>,
+                header: "Actions",
                 cell: ({ row }) => {
                     return (
-                        <div className="flex items-center justify-left pl-2 gap-1.5 font-sans">
+                        <div className="flex items-center gap-2 font-sans">
                             <Button
                                 size="icon"
                                 variant="ghost"
                                 onClick={() => showAlert({ title: "Edit Info", description: "You can directly edit fields inside the table cells.", variant: "info" })}
-                                className="h-7 w-7 text-slate-400 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
+                                className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
+                                title="Slab Info"
                             >
-                                <Layers className="w-3.5 h-3.5" />
+                                <Layers className="w-4 h-4" />
                             </Button>
                             <Button
                                 size="icon"
                                 variant="ghost"
                                 onClick={() => handleDeleteRow(row.original.id, row.original.year)}
-                                className="h-7 w-7 text-red-700 hover:text-red-700 rounded-md cursor-pointer"
+                                className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
+                                title="Delete"
                             >
-                                <Trash2 className="w-3.5 h-3.5" />
+                                <Trash2 className="w-4 h-4" />
                             </Button>
                         </div>
                     );

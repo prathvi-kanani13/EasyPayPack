@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Edit, Plus, Trash, Eye, ArrowLeft } from "lucide-react";
+import { Edit2, Plus, Trash2, Eye, ArrowLeft } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -148,29 +148,31 @@ export default function ConfigList() {
             },
             {
                 id: "actions",
-                herder: 'Actions',
+                header: "Actions",
                 cell: ({ row }) => (
-                    <div className="flex gap-2">
+                    <div className="flex items-center gap-2">
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8"
+                            className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
                             onClick={() => navigate(`/ptax/view/${row.original.id}`)}
+                            title="View Details"
                         >
-                            <Eye size={16} />
+                            <Eye className="w-4 h-4" />
                         </Button>
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600"
+                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
                             onClick={() => navigate(`/ptax/edit/${row.original.id}`)}
+                            title="Edit Configuration"
                         >
-                            <Edit size={16} />
+                            <Edit2 className="w-4 h-4" />
                         </Button>
                         <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-red-600 hover:text-red-600"
+                            className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
                             onClick={() => {
                                 setData(prev => prev.filter(item => item.id !== row.original.id));
                                 showAlert({
@@ -179,8 +181,9 @@ export default function ConfigList() {
                                     variant: "success",
                                 });
                             }}
+                            title="Delete"
                         >
-                            <Trash size={16} />
+                            <Trash2 className="w-4 h-4" />
                         </Button>
                     </div>
                 ),

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Trophy, Briefcase, ListOrdered, Search, Download, Plus, Edit2, Trash2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
+import { Trophy, Briefcase, ListOrdered, Search, Download, Plus, Edit2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,6 @@ import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Pagination from "@/components/Pagination";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-
 
 // Define the Grade/Designation record type
 type MasterRecord = {
@@ -185,26 +184,6 @@ export default function GradeDesignationMaster() {
         setDialogOpen(false);
     };
 
-    // Delete Handler
-    const confirmDelete = (id: string) => {
-        showAlert({
-            title: "Confirm Delete",
-            description: "Are you sure you want to delete this record? This action cannot be undone.",
-            variant: "danger",
-            confirmation: true,
-            buttonText: "Delete",
-        }).then((result) => {
-            if (result.isConfirmed) {
-                setData((prev) => prev.filter((item) => item.id !== id));
-                showAlert({
-                    title: "Deleted",
-                    description: "Record deleted successfully.",
-                    variant: "success",
-                });
-            }
-        });
-    };
-
     // Filter and Paginate Data
     const filteredData = useMemo(() => {
         return data.filter((item) => {
@@ -324,20 +303,13 @@ export default function GradeDesignationMaster() {
                 cell: ({ row }) => (
                     <div className="flex items-center gap-2">
                         <Button
-                            size="icon-sm"
+                            size="icon"
                             variant="ghost"
                             onClick={() => handleEdit(row.original)}
-                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 rounded-md"
+                            className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
+                            title="Edit"
                         >
                             <Edit2 className="w-4 h-4" />
-                        </Button>
-                        <Button
-                            size="icon-sm"
-                            variant="ghost"
-                            onClick={() => confirmDelete(row.original.id)}
-                            className="h-8 w-8 text-red-700 hover:text-red-700 rounded-md"
-                        >
-                            <Trash2 className="w-4 h-4" />
                         </Button>
                     </div>
                 ),
@@ -557,17 +529,10 @@ export default function GradeDesignationMaster() {
                                                 size="icon-sm"
                                                 variant="ghost"
                                                 onClick={() => handleEdit(item)}
-                                                className="h-7 w-7 text-yellow-600 hover:text-yellow-600 rounded-md"
+                                                className="h-7 w-7 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
+                                                title="Edit"
                                             >
                                                 <Edit2 className="w-3.5 h-3.5" />
-                                            </Button>
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                onClick={() => confirmDelete(item.id)}
-                                                className="h-7 w-7 text-red-700 hover:text-red-700 rounded-md"
-                                            >
-                                                <Trash2 className="w-3.5 h-3.5" />
                                             </Button>
                                         </div>
                                     </div>
