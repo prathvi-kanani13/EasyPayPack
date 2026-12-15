@@ -264,9 +264,6 @@ export default function GradeDesignationSlabSalary() {
                         <h1 className="text-xl md:text-2xl font-bold text-[#202C4B] dark:text-white flex items-center gap-2">
                             Grade / Designation wise slab salary (MST/069)
                         </h1>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                            Define slab structure for each Grade / Designation. This will be used in Payslip and Salary Register.
-                        </span>
                     </div>
                 </div>
             </div>

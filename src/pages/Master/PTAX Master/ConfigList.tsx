@@ -252,7 +252,6 @@ export default function ConfigList() {
                     <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white" />
                     <div className="flex flex-col">
                         <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">PTAX Master</h1>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">View and manage professional tax configurations.</span>
                     </div>
                 </div>
                 <div className="flex flex-1 justify-end gap-2 ml-2">

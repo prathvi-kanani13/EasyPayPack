@@ -388,9 +388,6 @@ export default function GradeDesignationMaster() {
                         <h1 className="text-2xl font-bold text-[#202C4B] dark:text-white">
                             Grade & Designation Master
                         </h1>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                            Maintain grade and designation in single order. Sorting order will be used in Payslip and Salary Register.
-                        </span>
                     </div>
                 </div>
 

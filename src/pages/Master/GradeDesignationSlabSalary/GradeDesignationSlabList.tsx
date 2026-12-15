@@ -227,9 +227,6 @@ export default function GradeDesignationSlabList() {
                         <h1 className="text-xl md:text-2xl font-bold text-[#202C4B] dark:text-white flex items-center gap-2">
                             Grade / Designation wise slab list
                         </h1>
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                            View and manage slab structures configured for Grade and Designations.
-                        </span>
                     </div>
                 </div>
                 <div className="flex flex-1 justify-end gap-2 ml-2">
