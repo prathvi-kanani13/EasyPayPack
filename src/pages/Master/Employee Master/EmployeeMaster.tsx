@@ -10,12 +10,14 @@ import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
 import { getCoreRowModel, getPaginationRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import { ArrowLeft, Eye, FileText, Search, X } from "lucide-react";
+import { ArrowLeft, Eye, FileText, Search, Upload, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useLayoutWidth } from "@/layout/Layout";
 import { useAlert } from "@/context/AlertContext";
 import EmployeeCard from "./Components/EmployeeCard";
+import { ImportDialog } from "@/components/ImportDialog";
+import { downloadSampleExcel } from "@/utils/excelImport";
 
 interface Employee {
     id: string;
@@ -132,6 +134,47 @@ export default function EmployeeMaster() {
     const [employees, setEmployees] = useState<Employee[]>(employeeData);
     const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [importDialogOpen, setImportDialogOpen] = useState(false);
+
+    const employeeSampleHeaders = [
+        "Employee Code",
+        "Employee Name",
+        "Email",
+        "Mobile",
+        "Designation",
+        "Department",
+        "Location",
+        "Employee Type",
+        "DOJ",
+        "Reporting Manager",
+        "Gender",
+        "Blood Group",
+        "Work Status",
+        "Status",
+    ];
+    const employeeSampleRows = [
+        [
+            "EMP250",
+            "Amit Shah",
+            "amit.shah@easypaypack.com",
+            "9876543299",
+            "Software Engineer",
+            "Engineering",
+            "Noida",
+            "Full Time",
+            "01-01-2026",
+            "John Doe",
+            "Male",
+            "O+",
+            "Active",
+            "Active",
+        ],
+    ];
+
+    const handleOpenImport = () => {
+        downloadSampleExcel("employee-import-sample.xlsx", employeeSampleHeaders, employeeSampleRows);
+        setImportDialogOpen(true);
+    };
 
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
@@ -198,7 +241,7 @@ export default function EmployeeMaster() {
                 matchesWorkStatus
             );
         });
-    }, [search, statusFilter, departmentFilter, designationFilter, locationFilter, employeeTypeFilter, reportingManagerFilter, genderFilter, bloodGroupFilter, workStatusFilter]);
+    }, [employees, search, statusFilter, departmentFilter, designationFilter, locationFilter, employeeTypeFilter, reportingManagerFilter, genderFilter, bloodGroupFilter, workStatusFilter]);
 
     const columns = useMemo<ColumnDef<Employee>[]>(
         () => [
@@ -358,6 +401,43 @@ export default function EmployeeMaster() {
         setIsSidebarOpen(false);
     };
 
+    const handleImportEmployees = (rows: Record<string, string>[], fileName: string) => {
+        if (rows.length === 0) {
+            showAlert({
+                title: "Import Queued",
+                description: `File "${fileName}" uploaded successfully.`,
+                variant: "success",
+            });
+            return;
+        }
+
+        const imported: Employee[] = rows.map((row, idx) => ({
+            id: `emp-import-${Date.now()}-${idx}`,
+            code: row.employeecode || row.code || `EMP${300 + idx}`,
+            name: row.employeename || row.name || "Imported Employee",
+            email: row.email || "",
+            mobile: row.mobile || "",
+            designation: row.designation || "Executive",
+            department: row.department || "General",
+            location: row.location || "Noida",
+            doj: row.doj || "01-01-2026",
+            status: row.status || "Active",
+            reportingManager: row.reportingmanager || "John Doe",
+            gender: row.gender || "Male",
+            bloodGroup: row.bloodgroup || "O+",
+            employeeType: row.employeetype || "Full Time",
+            workStatus: row.workstatus || "Active",
+        }));
+
+        setEmployees((prev) => [...imported, ...prev]);
+        setPageIndex(0);
+        showAlert({
+            title: "Import Successful",
+            description: `${imported.length} employee record${imported.length === 1 ? "" : "s"} imported from ${fileName}.`,
+            variant: "success",
+        });
+    };
+
     return (
         <div className="flex flex-col gap-4">
             <div className="flex items-center flex-wrap gap-4">
@@ -371,7 +451,15 @@ export default function EmployeeMaster() {
                     </div>
                 </div>
 
-                <div className="flex flex-1 justify-end gap-2">
+                <div className="flex flex-1 justify-end gap-2 flex-wrap">
+                    <Button
+                        variant="outline"
+                        onClick={handleOpenImport}
+                        className="flex items-center gap-2"
+                    >
+                        <Upload className="w-4 h-4" />
+                        Import
+                    </Button>
                     <Button
                         variant="outline"
                         className="flex items-center gap-2"
@@ -647,6 +735,16 @@ export default function EmployeeMaster() {
                     )
                 )}
             </div>
+
+            <ImportDialog
+                open={importDialogOpen}
+                onOpenChange={setImportDialogOpen}
+                title="Import Employees"
+                sampleFileName="employee-import-sample.xlsx"
+                sampleHeaders={employeeSampleHeaders}
+                sampleRows={employeeSampleRows}
+                onImport={handleImportEmployees}
+            />
         </div>
     );
 }

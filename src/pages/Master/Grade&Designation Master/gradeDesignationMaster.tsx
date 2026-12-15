@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Trophy, Briefcase, ListOrdered, Search, Download, Plus, Edit2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
+import { Trophy, Briefcase, ListOrdered, Search, Download, Upload, Plus, Edit2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,8 @@ import { Switch } from "@/components/ui/switch";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAlert } from "@/context/AlertContext";
 import GradeDesignationDialog from "./GradeDesignationDialog";
+import { ImportDialog } from "@/components/ImportDialog";
+import { downloadSampleExcel } from "@/utils/excelImport";
 import { DataTable } from "@/components/DataTable";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -66,6 +68,15 @@ export default function GradeDesignationMaster() {
     // Dialog State
     const [dialogOpen, setDialogOpen] = useState(false);
     const [selectedRecord, setSelectedRecord] = useState<MasterRecord | null>(null);
+    const [importDialogOpen, setImportDialogOpen] = useState(false);
+
+    const sampleHeaders = ["Type", "Code", "Short Name", "Description", "Active", "Sort Order", "Exempted", "Add in Daily"];
+    const sampleRows = [["Grade", "EXEC", "EXEC", "EXECUTIVE GRADE", "Active", "50", "No", "No"]];
+
+    const handleOpenImport = () => {
+        downloadSampleExcel("grade-designation-sample.xlsx", sampleHeaders, sampleRows);
+        setImportDialogOpen(true);
+    };
 
 
 
@@ -182,6 +193,45 @@ export default function GradeDesignationMaster() {
             });
         }
         setDialogOpen(false);
+    };
+
+    const handleImportRecords = (rows: Record<string, string>[], fileName: string) => {
+        if (rows.length === 0) {
+            showAlert({
+                title: "Import Queued",
+                description: `File "${fileName}" uploaded successfully.`,
+                variant: "success",
+            });
+            return;
+        }
+
+        const parseBool = (val: string | undefined, fallback: boolean) => {
+            if (!val) return fallback;
+            const normalized = val.trim().toLowerCase();
+            if (["true", "yes", "1", "active"].includes(normalized)) return true;
+            if (["false", "no", "0", "inactive"].includes(normalized)) return false;
+            return fallback;
+        };
+
+        const imported: MasterRecord[] = rows.map((row, idx) => ({
+            id: `gd-import-${Date.now()}-${idx}`,
+            type: row.type?.toLowerCase() === "designation" ? "Designation" : "Grade",
+            code: row.code || `CODE${idx + 1}`,
+            shortName: row.shortname || row.code || `SN${idx + 1}`,
+            description: row.description || "Imported Record",
+            active: parseBool(row.active, true),
+            sortOrder: Number(row.sortorder) || (data.length + idx + 1),
+            exempted: parseBool(row.exempted, false),
+            addInDaily: parseBool(row.addindaily, false),
+        }));
+
+        setData((prev) => [...imported, ...prev]);
+        setPageIndex(0);
+        showAlert({
+            title: "Import Successful",
+            description: `${imported.length} record${imported.length === 1 ? "" : "s"} imported from ${fileName}.`,
+            variant: "success",
+        });
     };
 
     // Filter and Paginate Data
@@ -348,6 +398,16 @@ export default function GradeDesignationMaster() {
                     <Button onClick={handleAddNew} size="sm" className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm">
                         <Plus className="w-4 h-4" />
                         Add New
+                    </Button>
+
+                    <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleOpenImport}
+                        className="h-9 px-4 text-slate-600 dark:text-slate-300 gap-1.5 border-slate-200 dark:border-gray-700"
+                    >
+                        <Upload className="w-3.5 h-3.5" />
+                        Import
                     </Button>
 
                     <Button variant="outline" size="sm" className="h-9 px-4 text-slate-600 dark:text-slate-300 gap-1.5 border-slate-200 dark:border-gray-700">
@@ -610,6 +670,16 @@ export default function GradeDesignationMaster() {
                 initialData={selectedRecord}
                 onSubmit={handleFormSubmit}
                 suggestedSortOrder={data.length > 0 ? Math.max(...data.map(d => d.sortOrder)) + 1 : 1}
+            />
+
+            <ImportDialog
+                open={importDialogOpen}
+                onOpenChange={setImportDialogOpen}
+                title="Import Grade & Designation"
+                sampleFileName="grade-designation-sample.xlsx"
+                sampleHeaders={sampleHeaders}
+                sampleRows={sampleRows}
+                onImport={handleImportRecords}
             />
 
         </div>
