@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { forwardRef, useImperativeHandle, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { Label } from "@/components/ui/label";
@@ -32,38 +32,24 @@ interface PaySlipRecord {
     incrementTemplCounter: string;
     tillDate: string;
     active: boolean;
+    isSaved: boolean;
 }
 
-type PaySlipStringField = Exclude<keyof PaySlipRecord, "id" | "active">;
+export interface PaySlipTabHandle {
+    saveRecords: () => void;
+}
+
+type PaySlipDataKey = keyof Omit<PaySlipRecord, "id" | "isSaved">;
+type PaySlipStringField = Exclude<PaySlipDataKey, "active">;
 
 interface FieldConfig {
-    key: keyof Omit<PaySlipRecord, "id">;
+    key: PaySlipDataKey;
     type: "text" | "number" | "date" | "checkbox" | "select";
     label?: string;
     placeholder?: string;
     disabled?: boolean;
     options?: FieldOption[];
 }
-
-const createInitialRecord = (): PaySlipRecord => ({
-    id: "1",
-    flag: "New",
-    category: "W",
-    hrCompany: "THE GANDHIDHAM MERCANTILE CO. OP.",
-    branch: "Gandhidham HO",
-    accountCompany: "BANKAI INFORMATICS PVT. LTD.",
-    department: "GENERAL",
-    incrementDt: "",
-    designation: "OFF",
-    promotionDt: "",
-    grade: "OFF",
-    reasonOfChange: "",
-    incrementTemplate: "",
-    fromDt: "",
-    incrementTemplCounter: "0",
-    tillDate: "",
-    active: true,
-});
 
 const createEmptyRecord = (): PaySlipRecord => ({
     id: `payslip-${Date.now()}`,
@@ -83,21 +69,57 @@ const createEmptyRecord = (): PaySlipRecord => ({
     incrementTemplCounter: "",
     tillDate: "",
     active: false,
+    isSaved: false,
 });
 
-export default function PaySlipTab() {
-    const [records, setRecords] = useState<PaySlipRecord[]>([createInitialRecord()]);
+const isRecordEmpty = (record: PaySlipRecord): boolean => {
+    return (
+        !record.flag &&
+        !record.category &&
+        !record.hrCompany &&
+        !record.branch &&
+        !record.accountCompany &&
+        !record.department &&
+        !record.incrementDt &&
+        !record.designation &&
+        !record.promotionDt &&
+        !record.grade &&
+        !record.reasonOfChange &&
+        !record.incrementTemplate &&
+        !record.fromDt &&
+        !record.incrementTemplCounter.trim() &&
+        !record.tillDate &&
+        !record.active
+    );
+};
+
+const PaySlipTab = forwardRef<PaySlipTabHandle>(function PaySlipTab(_props, ref) {
+    const [records, setRecords] = useState<PaySlipRecord[]>([createEmptyRecord()]);
     const [currentIndex, setCurrentIndex] = useState(0);
 
     const currentRecord = records[currentIndex];
+    const hasUnsavedRecord = records.some((r) => !r.isSaved);
 
-    const updateField = <K extends keyof Omit<PaySlipRecord, "id">>(key: K, value: PaySlipRecord[K]) => {
+    const updateField = <K extends PaySlipDataKey>(key: K, value: PaySlipRecord[K]) => {
         setRecords((prev) =>
             prev.map((record, idx) => (idx === currentIndex ? { ...record, [key]: value } : record))
         );
     };
 
+    useImperativeHandle(ref, () => ({
+        saveRecords: () => {
+            setRecords((prev) =>
+                prev.map((record) =>
+                    !record.isSaved && !isRecordEmpty(record)
+                        ? { ...record, isSaved: true }
+                        : record
+                )
+            );
+        },
+    }));
+
     const handleAdd = () => {
+        if (hasUnsavedRecord) return;
         const nextRecord = createEmptyRecord();
         setRecords((prev) => [...prev, nextRecord]);
         setCurrentIndex(records.length);
@@ -291,8 +313,9 @@ export default function PaySlipTab() {
                     <Button
                         type="button"
                         onClick={handleAdd}
+                        disabled={hasUnsavedRecord}
                         size="sm"
-                        className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm"
+                        className="h-9 px-4 bg-theme hover:bg-theme/90 text-white gap-1.5 rounded-lg shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Plus className="w-4 h-4" />
                         Add
@@ -414,4 +437,6 @@ export default function PaySlipTab() {
             </Card>
         </div>
     );
-}
+});
+
+export default PaySlipTab;

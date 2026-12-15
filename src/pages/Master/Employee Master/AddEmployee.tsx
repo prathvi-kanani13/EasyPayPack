@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -13,7 +13,7 @@ import {
 
 // Import modular tab components
 import GeneralTab from "./tabs/GeneralTab";
-import PaySlipTab from "./tabs/PaySlipTab";
+import PaySlipTab, { type PaySlipTabHandle } from "./tabs/PaySlipTab";
 import NomineesTab from "./tabs/NomineesTab";
 import LoanDetailTab from "./tabs/LoanDetailTab";
 import PFDetailsTab from "./tabs/PFDetailsTab";
@@ -23,6 +23,7 @@ import { useLayoutWidth } from "@/layout/Layout";
 export default function AddEmployee() {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState("general");
+    const paySlipRef = useRef<PaySlipTabHandle>(null);
 
     const width = useLayoutWidth();
 
@@ -34,7 +35,7 @@ export default function AddEmployee() {
 
     const tabsConfig = [
         { id: "general", label: "General", component: <GeneralTab /> },
-        { id: "payslip", label: "Pay Slip", component: <PaySlipTab /> },
+        { id: "payslip", label: "Pay Slip", component: <PaySlipTab ref={paySlipRef} /> },
         { id: "nominees", label: "Nominees", component: <NomineesTab /> },
         { id: "loandetail", label: "Loan Detail", component: <LoanDetailTab /> },
         { id: "pfdetails", label: "PF Details", component: <PFDetailsTab /> },
@@ -42,6 +43,7 @@ export default function AddEmployee() {
     ];
 
     const handleSave = () => {
+        paySlipRef.current?.saveRecords();
         console.log("Saving Employee configurations...");
     };
 
@@ -103,7 +105,12 @@ export default function AddEmployee() {
 
                 {/* Tab Content Areas */}
                 {tabsConfig.map((tab) => (
-                    <TabsContent key={tab.id} value={tab.id} className="mt-0 focus-visible:outline-none focus-visible:ring-0">
+                    <TabsContent
+                        key={tab.id}
+                        value={tab.id}
+                        forceMount={tab.id === "payslip" ? true : undefined}
+                        className="mt-0 focus-visible:outline-none focus-visible:ring-0 data-[state=inactive]:hidden"
+                    >
                         {tab.component}
                     </TabsContent>
                 ))}

@@ -5,8 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { ShieldCheck, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 interface FieldConfig {
@@ -172,40 +171,6 @@ export default function PFDetailsTab() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-4">
                         {personalFields.map(renderField)}
                     </div>
-                </div>
-
-                <Separator variant="light" />
-
-                {/* Footer Navigation Buttons */}
-                <div className="flex items-center justify-center gap-3">
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
-                    >
-                        <ChevronsLeft className="w-5 h-5" />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
-                    >
-                        <ChevronLeft className="w-5 h-5" />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
-                    >
-                        <ChevronRight className="w-5 h-5" />
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        className="w-10 h-10 border-gray-200 dark:border-zinc-800 rounded-lg hover:bg-gray-50 dark:hover:bg-zinc-900 text-gray-600 dark:text-gray-400 cursor-pointer"
-                    >
-                        <ChevronsRight className="w-5 h-5" />
-                    </Button>
                 </div>
             </Card>
         </div>
