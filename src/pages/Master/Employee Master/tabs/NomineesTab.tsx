@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, useCallback } from "react";
 import EmployeeDetailCard from "../EmployeeDetailCard";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -7,7 +7,9 @@ import { Button } from "@/components/ui/button";
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
+import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
+import { DataTable } from "@/components/DataTable";
 
 // Nominee interface defines the structure of each nominee row in the table
 export interface Nominee {
@@ -17,10 +19,17 @@ export interface Nominee {
   gender: string;
   dob: string;
   age: number | "";
-  percentage: number;
+  nomineeSeq: string;
+  decFormPrint: "Yes" | "No";
   pfApplicable: boolean;
+  gratuityApplicable: boolean;
+  percentage: number;
+  gratuityPercentage: number;
+  bloodGroup: string;
   education: string;
 }
+
+const BLOOD_GROUP_OPTIONS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
 // Helper function to calculate age based on date of birth string in dd/MM/yyyy format
 const calculateAge = (dobString: string): number | "" => {
@@ -58,8 +67,13 @@ const initialNominees: Nominee[] = [
     gender: "Male",
     dob: "12/05/1956",
     age: 68,
-    percentage: 60,
+    nomineeSeq: "1",
+    decFormPrint: "Yes",
     pfApplicable: true,
+    gratuityApplicable: true,
+    percentage: 60,
+    gratuityPercentage: 60,
+    bloodGroup: "O+",
     education: "Graduate",
   },
   {
@@ -69,8 +83,13 @@ const initialNominees: Nominee[] = [
     gender: "Female",
     dob: "15/08/1960",
     age: 63,
-    percentage: 30,
+    nomineeSeq: "2",
+    decFormPrint: "No",
     pfApplicable: true,
+    gratuityApplicable: true,
+    percentage: 30,
+    gratuityPercentage: 30,
+    bloodGroup: "B+",
     education: "12th Pass",
   },
   {
@@ -80,8 +99,13 @@ const initialNominees: Nominee[] = [
     gender: "Male",
     dob: "20/11/1990",
     age: 32,
-    percentage: 10,
+    nomineeSeq: "3",
+    decFormPrint: "No",
     pfApplicable: false,
+    gratuityApplicable: true,
+    percentage: 10,
+    gratuityPercentage: 10,
+    bloodGroup: "A+",
     education: "Post Graduate",
   },
 ];
@@ -93,28 +117,32 @@ export default function NomineesTab() {
 
   // Add a new empty row to the nominee table list
   const handleAddRow = () => {
-    const newId = (nominees.length + 1).toString();
     const newRow: Nominee = {
-      id: newId,
+      id: `nominee-${Date.now()}`,
       name: "",
       relation: "",
       gender: "",
       dob: "",
       age: "",
-      percentage: 0,
+      nomineeSeq: "",
+      decFormPrint: "No",
       pfApplicable: false,
+      gratuityApplicable: false,
+      percentage: 0,
+      gratuityPercentage: 0,
+      bloodGroup: "",
       education: "",
     };
-    setNominees([...nominees, newRow]);
+    setNominees((prev) => [...prev, newRow]);
   };
 
   // Delete a specific nominee row by its ID
-  const handleDeleteRow = (id: string) => {
-    setNominees(nominees.filter((n) => n.id !== id));
-  };
+  const handleDeleteRow = useCallback((id: string) => {
+    setNominees((prev) => prev.filter((n) => n.id !== id));
+  }, []);
 
   // Handle changes for any input fields within a row
-  const handleInputChange = <K extends keyof Nominee>(
+  const handleInputChange = useCallback(<K extends keyof Nominee>(
     id: string,
     field: K,
     value: Nominee[K]
@@ -132,11 +160,302 @@ export default function NomineesTab() {
         return n;
       })
     );
-  };
+  }, []);
 
-  // Compute total allocation percentage sum
-  const totalPercentage = nominees.reduce((sum, n) => sum + (Number(n.percentage) || 0), 0);
-  const isSumValid = totalPercentage === 100;
+  const columns = useMemo<ColumnDef<Nominee>[]>(
+    () => [
+      {
+        id: "srNo",
+        header: "Sr. No.",
+        cell: ({ row }) => (
+          <div className="font-medium text-gray-500 text-center min-w-[45px]">
+            {row.index + 1}
+          </div>
+        ),
+      },
+      {
+        accessorKey: "name",
+        header: () => (
+          <span>
+            Nominee Name <span className="text-red-500">*</span>
+          </span>
+        ),
+        cell: ({ row }) => (
+          <Input
+            value={row.original.name}
+            onChange={(e) => handleInputChange(row.original.id, "name", e.target.value.toUpperCase())}
+            placeholder="Enter Nominee Name"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium uppercase min-w-[200px]"
+          />
+        ),
+      },
+      {
+        accessorKey: "relation",
+        header: () => (
+          <span>
+            Relation <span className="text-red-500">*</span>
+          </span>
+        ),
+        cell: ({ row }) => (
+          <Select
+            value={row.original.relation}
+            onValueChange={(val) => handleInputChange(row.original.id, "relation", val)}
+          >
+            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[120px]">
+              <SelectValue placeholder="Relation" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Father">Father</SelectItem>
+              <SelectItem value="Mother">Mother</SelectItem>
+              <SelectItem value="Spouse">Spouse</SelectItem>
+              <SelectItem value="Son">Son</SelectItem>
+              <SelectItem value="Daughter">Daughter</SelectItem>
+              <SelectItem value="Brother">Brother</SelectItem>
+              <SelectItem value="Sister">Sister</SelectItem>
+            </SelectContent>
+          </Select>
+        ),
+      },
+      {
+        accessorKey: "gender",
+        header: () => (
+          <span>
+            Gender <span className="text-red-500">*</span>
+          </span>
+        ),
+        cell: ({ row }) => (
+          <Select
+            value={row.original.gender}
+            onValueChange={(val) => handleInputChange(row.original.id, "gender", val)}
+          >
+            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[100px]">
+              <SelectValue placeholder="Gender" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="Male">Male</SelectItem>
+              <SelectItem value="Female">Female</SelectItem>
+              <SelectItem value="Other">Other</SelectItem>
+            </SelectContent>
+          </Select>
+        ),
+      },
+      {
+        accessorKey: "dob",
+        header: () => (
+          <span>
+            Date of Birth <span className="text-red-500">*</span>
+          </span>
+        ),
+        cell: ({ row }) => (
+          <DatePickerInput
+            value={row.original.dob}
+            onChange={(val) => handleInputChange(row.original.id, "dob", val)}
+            valueFormat="dd/MM/yyyy"
+            displayFormat="dd/MM/yyyy"
+            className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[140px]"
+          />
+        ),
+      },
+      {
+        accessorKey: "age",
+        header: "Age",
+        cell: ({ row }) => (
+          <Input
+            type="number"
+            value={row.original.age}
+            onChange={(e) =>
+              handleInputChange(
+                row.original.id,
+                "age",
+                e.target.value === "" ? "" : Number(e.target.value)
+              )
+            }
+            placeholder="Age"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium w-18"
+          />
+        ),
+      },
+      {
+        accessorKey: "nomineeSeq",
+        header: "Nominee Seq.",
+        cell: ({ row }) => (
+          <Input
+            type="number"
+            value={row.original.nomineeSeq}
+            onChange={(e) => handleInputChange(row.original.id, "nomineeSeq", e.target.value)}
+            placeholder="Seq."
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium w-20"
+          />
+        ),
+      },
+      {
+        accessorKey: "decFormPrint",
+        header: "Dec.Form Print",
+        cell: ({ row }) => (
+          <Select
+            value={row.original.decFormPrint}
+            onValueChange={(val) => handleInputChange(row.original.id, "decFormPrint", val as "Yes" | "No")}
+          >
+            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[90px]">
+              <SelectValue placeholder="No" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="No">No</SelectItem>
+              <SelectItem value="Yes">Yes</SelectItem>
+            </SelectContent>
+          </Select>
+        ),
+      },
+      {
+        accessorKey: "pfApplicable",
+        header: () => <div className="text-center">P.F</div>,
+        cell: ({ row }) => (
+          <div className="flex justify-center items-center pt-2">
+            <Checkbox
+              checked={row.original.pfApplicable}
+              onCheckedChange={(checked) =>
+                handleInputChange(row.original.id, "pfApplicable", !!checked)
+              }
+            />
+          </div>
+        ),
+      },
+      {
+        accessorKey: "gratuityApplicable",
+        header: () => <div className="text-center">Gratuity</div>,
+        cell: ({ row }) => (
+          <div className="flex justify-center items-center pt-2">
+            <Checkbox
+              checked={row.original.gratuityApplicable}
+              onCheckedChange={(checked) =>
+                handleInputChange(row.original.id, "gratuityApplicable", !!checked)
+              }
+            />
+          </div>
+        ),
+      },
+      {
+        accessorKey: "percentage",
+        header: () => (
+          <span>
+            P.F Per(%) <span className="text-red-500">*</span>
+          </span>
+        ),
+        cell: ({ row }) => (
+          <InputGroup className="h-9 w-[115px] border-[#EAE6F3] dark:border-zinc-800 rounded-lg overflow-hidden">
+            <InputGroupInput
+              type="number"
+              value={row.original.percentage || ""}
+              onChange={(e) =>
+                handleInputChange(
+                  row.original.id,
+                  "percentage",
+                  e.target.value === "" ? 0 : Number(e.target.value)
+                )
+              }
+              min={0}
+              max={100}
+              placeholder="0.00"
+              className="h-full"
+            />
+            <InputGroupAddon align="inline-end" className="bg-muted px-2 border-l h-full shrink-0">
+              <InputGroupText className="text-xs">%</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        ),
+      },
+      {
+        accessorKey: "gratuityPercentage",
+        header: "Gratuity Per(%)",
+        cell: ({ row }) => (
+          <InputGroup className="h-9 w-[115px] border-[#EAE6F3] dark:border-zinc-800 rounded-lg overflow-hidden">
+            <InputGroupInput
+              type="number"
+              value={row.original.gratuityPercentage || ""}
+              onChange={(e) =>
+                handleInputChange(
+                  row.original.id,
+                  "gratuityPercentage",
+                  e.target.value === "" ? 0 : Number(e.target.value)
+                )
+              }
+              min={0}
+              max={100}
+              placeholder="0.00"
+              className="h-full"
+            />
+            <InputGroupAddon align="inline-end" className="bg-muted px-2 border-l h-full shrink-0">
+              <InputGroupText className="text-xs">%</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        ),
+      },
+      {
+        accessorKey: "bloodGroup",
+        header: "Blood Grp.",
+        cell: ({ row }) => (
+          <Select
+            value={row.original.bloodGroup}
+            onValueChange={(val) => handleInputChange(row.original.id, "bloodGroup", val)}
+          >
+            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[100px]">
+              <SelectValue placeholder="Blood Grp." />
+            </SelectTrigger>
+            <SelectContent>
+              {BLOOD_GROUP_OPTIONS.map((bg) => (
+                <SelectItem key={bg} value={bg}>
+                  {bg}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
+      },
+      {
+        accessorKey: "education",
+        header: "Nominee Education",
+        cell: ({ row }) => (
+          <Input
+            value={row.original.education}
+            onChange={(e) => handleInputChange(row.original.id, "education", e.target.value)}
+            placeholder="Education Details"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[160px]"
+          />
+        ),
+      },
+      {
+        id: "actions",
+        header: () => <div className="text-center">Actions</div>,
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => handleDeleteRow(row.original.id)}
+              className="h-8 w-8 rounded-lg text-red-700 hover:text-red-700 transition-all"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [handleDeleteRow, handleInputChange]
+  );
+
+  // eslint-disable-next-line react-hooks/incompatible-library
+  const table = useReactTable({
+    data: nominees,
+    columns,
+    getCoreRowModel: getCoreRowModel(),
+  });
+
+  // Compute total allocation percentage sums
+  const totalPfPercentage = nominees.reduce((sum, n) => sum + (Number(n.percentage) || 0), 0);
+  const totalGratuityPercentage = nominees.reduce((sum, n) => sum + (Number(n.gratuityPercentage) || 0), 0);
+  const isPfSumValid = totalPfPercentage === 100;
+  const isGratuitySumValid = totalGratuityPercentage === 100;
 
   return (
     <div className="flex flex-col gap-4">
@@ -144,187 +463,17 @@ export default function NomineesTab() {
       <EmployeeDetailCard />
 
       {/* Nominees Data Grid Card */}
-      <Card className="rounded-md border dark:border-gray-800 py-0">
+      <Card className="rounded-md border dark:border-gray-800 py-0 overflow-hidden">
         <CardContent className="flex flex-col gap-4 px-0">
-          <div className="overflow-x-auto w-full px-4">
-            <table className="w-full min-w-[1200px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-border pb-3 text-gray-500 font-semibold">
-                  <th className="py-3 px-2 w-[70px]">Sr. No.</th>
-                  <th className="py-3 px-2 w-[240px]">
-                    Nominee Name <span className="text-red-500">*</span>
-                  </th>
-                  <th className="py-3 px-2 w-[140px]">
-                    Relation <span className="text-red-500">*</span>
-                  </th>
-                  <th className="py-3 px-2 w-[120px]">
-                    Gender <span className="text-red-500">*</span>
-                  </th>
-                  <th className="py-3 px-2 w-[170px]">
-                    Date of Birth <span className="text-red-500">*</span>
-                  </th>
-                  <th className="py-3 px-2 w-[80px]">Age</th>
-                  <th className="py-3 px-2 w-[140px]">
-                    Nominee (%) <span className="text-red-500">*</span>
-                  </th>
-                  <th className="py-3 px-2 w-[120px] text-center">PF Applicable</th>
-                  <th className="py-3 px-2 w-[180px]">Education</th>
-                  <th className="py-3 px-2 w-[100px] text-center">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {nominees.map((nominee, index) => (
-                  <tr key={nominee.id} className="hover:bg-muted/30 transition-colors">
-                    {/* Sr. No. */}
-                    <td className="py-3 px-2 font-medium text-gray-500">{index + 1}</td>
-
-                    {/* Nominee Name */}
-                    <td className="py-3 px-2">
-                      <Input
-                        value={nominee.name}
-                        onChange={(e) => handleInputChange(nominee.id, "name", e.target.value.toUpperCase())}
-                        placeholder="Enter Nominee Name"
-                        className="h-8"
-                      />
-                    </td>
-
-                    {/* Relation */}
-                    <td className="py-3 px-2">
-                      <Select
-                        value={nominee.relation}
-                        onValueChange={(val) => handleInputChange(nominee.id, "relation", val)}
-                      >
-                        <SelectTrigger className="h-8 w-full">
-                          <SelectValue placeholder="Relation" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Father">Father</SelectItem>
-                          <SelectItem value="Mother">Mother</SelectItem>
-                          <SelectItem value="Son">Son</SelectItem>
-                          <SelectItem value="Daughter">Daughter</SelectItem>
-                          <SelectItem value="Spouse">Spouse</SelectItem>
-                          <SelectItem value="Sibling">Sibling</SelectItem>
-                          <SelectItem value="Children">Children</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-
-                    {/* Gender */}
-                    <td className="py-3 px-2">
-                      <Select
-                        value={nominee.gender}
-                        onValueChange={(val) => handleInputChange(nominee.id, "gender", val)}
-                      >
-                        <SelectTrigger className="h-8 w-full">
-                          <SelectValue placeholder="Gender" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="Male">Male</SelectItem>
-                          <SelectItem value="Female">Female</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-
-                    {/* Date of Birth */}
-                    <td className="py-3 px-2">
-                      <DatePickerInput
-                        value={nominee.dob}
-                        onChange={(val) => handleInputChange(nominee.id, "dob", val)}
-                        valueFormat="dd/MM/yyyy"
-                        displayFormat="dd/MM/yyyy"
-                        className="h-8 w-full"
-                      />
-                    </td>
-
-                    {/* Age */}
-                    <td className="py-3 px-2">
-                      <Input
-                        type="number"
-                        value={nominee.age}
-                        onChange={(e) =>
-                          handleInputChange(
-                            nominee.id,
-                            "age",
-                            e.target.value === "" ? "" : Number(e.target.value)
-                          )
-                        }
-                        placeholder="Age"
-                        className="h-8 w-16"
-                      />
-                    </td>
-
-                    {/* Nominee % */}
-                    <td className="py-3 px-2">
-                      <InputGroup className="h-8 w-[110px]">
-                        <InputGroupInput
-                          type="number"
-                          value={nominee.percentage || ""}
-                          onChange={(e) =>
-                            handleInputChange(
-                              nominee.id,
-                              "percentage",
-                              e.target.value === "" ? 0 : Number(e.target.value)
-                            )
-                          }
-                          min={0}
-                          max={100}
-                          placeholder="0.00"
-                          className="h-full"
-                        />
-                        <InputGroupAddon align="inline-end" className="bg-muted px-2 border-l h-full shrink-0">
-                          <InputGroupText className="text-xs">%</InputGroupText>
-                        </InputGroupAddon>
-                      </InputGroup>
-                    </td>
-
-                    {/* PF Applicable */}
-                    <td className="py-3 px-2 text-center">
-                      <div className="flex justify-center items-center">
-                        <Checkbox
-                          checked={nominee.pfApplicable}
-                          onCheckedChange={(checked) =>
-                            handleInputChange(nominee.id, "pfApplicable", !!checked)
-                          }
-                        />
-                      </div>
-                    </td>
-
-                    {/* Education */}
-                    <td className="py-3 px-2">
-                      <Input
-                        value={nominee.education}
-                        onChange={(e) => handleInputChange(nominee.id, "education", e.target.value)}
-                        placeholder="Education Details"
-                        className="h-8"
-                      />
-                    </td>
-
-                    {/* Actions */}
-                    <td className="py-3 px-2">
-                      <div className="flex items-center justify-center gap-2">
-                        {/* Edit Button outline matching the visual style */}
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-8 w-8 text-yellow-600 hover:text-yellow-600"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Button>
-                        {/* Delete Button with red outline indicator */}
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          onClick={() => handleDeleteRow(nominee.id)}
-                          className="h-8 w-8 text-red-700 hover:text-red-700"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="border-b border-border">
+            <DataTable
+              table={table}
+              isLoading={false}
+              isError={false}
+              columnCount={columns.length}
+              errorMessage="No Nominees Found"
+              className="w-full"
+            />
           </div>
 
           {/* Add New Nominee Button */}
@@ -342,18 +491,29 @@ export default function NomineesTab() {
         </CardContent>
 
         {/* Card Footer matching the requested layout */}
-        <CardFooter className="flex flex-wrap gap-2 items-center justify-between border-t border-border">
-          <div className="flex items-center gap-3">
-            <span className="font-bold text-[#202C4B] dark:text-white">Total Nominee %</span>
-            <span className={`px-3 py-1 text-sm font-semibold rounded-md border ${isSumValid
-              ? "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900/50"
-              : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900/50"
-              }`}>
-              {totalPercentage.toFixed(2)} %
-            </span>
+        <CardFooter className="flex flex-wrap gap-4 items-center justify-between border-t border-border">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[#202C4B] dark:text-white">Total P.F %</span>
+              <span className={`px-3 py-1 text-sm font-semibold rounded-md border ${isPfSumValid
+                ? "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900/50"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900/50"
+                }`}>
+                {totalPfPercentage.toFixed(2)} %
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-[#202C4B] dark:text-white">Total Gratuity %</span>
+              <span className={`px-3 py-1 text-sm font-semibold rounded-md border ${isGratuitySumValid
+                ? "bg-green-500/10 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900/50"
+                : "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900/50"
+                }`}>
+                {totalGratuityPercentage.toFixed(2)} %
+              </span>
+            </div>
           </div>
           <div className="text-sm font-semibold text-[#202C4B] dark:text-gray-300">
-            Note: Nominee percentage must be equal to 100%.
+            Note: P.F and Gratuity percentage must be equal to 100%.
           </div>
         </CardFooter>
       </Card>

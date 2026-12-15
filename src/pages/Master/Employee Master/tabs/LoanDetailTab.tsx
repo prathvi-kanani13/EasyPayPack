@@ -1,12 +1,17 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Wallet, Trash2, Plus, Pencil, Check } from "lucide-react";
+import { Wallet, Trash2, Plus } from "lucide-react";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
+
+const BANK_OPTIONS = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Bank of Baroda", "AXIS Bank"];
+const BRANCH_OPTIONS = ["Gandhidham HO", "Adipur Branch", "Bhuj Branch", "Anjar Branch"];
+const TYPE_OPTIONS = ["Company Loan", "Festival Advance", "Salary Advance", "Medical Loan"];
+const SALARY_HEAD_OPTIONS = ["LOAN DEDUCTION", "ADVANCE DEDUCTION", "SALARY ADVANCE"];
 
 export interface LoanRecord {
   id: string;
@@ -41,33 +46,15 @@ export default function LoanDetailTab() {
     },
   ]);
 
-  const [editingRowIds, setEditingRowIds] = useState<Record<string, boolean>>({
-    "1": false,
-  });
-
-  const bankOptions = ["State Bank of India", "HDFC Bank", "ICICI Bank", "Bank of Baroda", "AXIS Bank"];
-  const branchOptions = ["Gandhidham HO", "Adipur Branch", "Bhuj Branch", "Anjar Branch"];
-  const typeOptions = ["Company Loan", "Festival Advance", "Salary Advance", "Medical Loan"];
-  const salaryHeadOptions = ["LOAN DEDUCTION", "ADVANCE DEDUCTION", "SALARY ADVANCE"];
-
-  const updateField = (id: string, field: keyof LoanRecord, value: string) => {
+  const updateField = useCallback((id: string, field: keyof LoanRecord, value: string) => {
     setLoans((prev) =>
       prev.map((loan) => (loan.id === id ? { ...loan, [field]: value } : loan))
     );
-  };
+  }, []);
 
-  const toggleEdit = (id: string) => {
-    setEditingRowIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const deleteLoan = (id: string) => {
+  const deleteLoan = useCallback((id: string) => {
     setLoans((prev) => prev.filter((loan) => loan.id !== id));
-    setEditingRowIds((prev) => {
-      const next = { ...prev };
-      delete next[id];
-      return next;
-    });
-  };
+  }, []);
 
   const addNewLoan = () => {
     const nextId = `loan-${Date.now()}`;
@@ -87,7 +74,6 @@ export default function LoanDetailTab() {
     };
 
     setLoans((prev) => [...prev, newRow]);
-    setEditingRowIds((prev) => ({ ...prev, [nextId]: true }));
   };
 
   const columns = useMemo<ColumnDef<LoanRecord>[]>(
@@ -108,27 +94,23 @@ export default function LoanDetailTab() {
             BANK<span className="text-red-500 font-bold ml-0.5">*</span>
           </span>
         ),
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Select
-              value={row.original.bank || undefined}
-              onValueChange={(value) => updateField(row.original.id, "bank", value)}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[160px] text-sm">
-                <SelectValue placeholder="Select Bank" />
-              </SelectTrigger>
-              <SelectContent>
-                {bankOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
-        },
+        cell: ({ row }) => (
+          <Select
+            value={row.original.bank || undefined}
+            onValueChange={(value) => updateField(row.original.id, "bank", value)}
+          >
+            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+              <SelectValue placeholder="Select Bank" />
+            </SelectTrigger>
+            <SelectContent>
+              {BANK_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
       },
       {
         accessorKey: "branch",
@@ -137,27 +119,23 @@ export default function LoanDetailTab() {
             BRANCH<span className="text-red-500 font-bold ml-0.5">*</span>
           </span>
         ),
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Select
-              value={row.original.branch || undefined}
-              onValueChange={(value) => updateField(row.original.id, "branch", value)}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[160px] text-sm">
-                <SelectValue placeholder="Select Branch" />
-              </SelectTrigger>
-              <SelectContent>
-                {branchOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
-        },
+        cell: ({ row }) => (
+          <Select
+            value={row.original.branch || undefined}
+            onValueChange={(value) => updateField(row.original.id, "branch", value)}
+          >
+            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+              <SelectValue placeholder="Select Branch" />
+            </SelectTrigger>
+            <SelectContent>
+              {BRANCH_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
       },
       {
         accessorKey: "type",
@@ -166,27 +144,23 @@ export default function LoanDetailTab() {
             TYPE<span className="text-red-500 font-bold ml-0.5">*</span>
           </span>
         ),
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Select
-              value={row.original.type || undefined}
-              onValueChange={(value) => updateField(row.original.id, "type", value)}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[140px] text-sm">
-                <SelectValue placeholder="Select Type" />
-              </SelectTrigger>
-              <SelectContent>
-                {typeOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
-        },
+        cell: ({ row }) => (
+          <Select
+            value={row.original.type || undefined}
+            onValueChange={(value) => updateField(row.original.id, "type", value)}
+          >
+            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[140px] text-sm">
+              <SelectValue placeholder="Select Type" />
+            </SelectTrigger>
+            <SelectContent>
+              {TYPE_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
       },
       {
         accessorKey: "accountNo",
@@ -195,34 +169,26 @@ export default function LoanDetailTab() {
             A/C<span className="text-red-500 font-bold ml-0.5">*</span>
           </span>
         ),
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Input
-              value={row.original.accountNo}
-              onChange={(e) => updateField(row.original.id, "accountNo", e.target.value)}
-              disabled={!isEditing}
-              placeholder="Enter A/C No."
-              className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default font-medium min-w-[130px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <Input
+            value={row.original.accountNo}
+            onChange={(e) => updateField(row.original.id, "accountNo", e.target.value)}
+            placeholder="Enter A/C No."
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[130px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "accountName",
         header: "ACCOUNT NAME",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Input
-              value={row.original.accountName}
-              onChange={(e) => updateField(row.original.id, "accountName", e.target.value)}
-              disabled={!isEditing}
-              placeholder="Enter Account Name"
-              className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default font-medium min-w-[180px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <Input
+            value={row.original.accountName}
+            onChange={(e) => updateField(row.original.id, "accountName", e.target.value)}
+            placeholder="Enter Account Name"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[180px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "salaryHead",
@@ -231,143 +197,104 @@ export default function LoanDetailTab() {
             SALARY HEAD<span className="text-red-500 font-bold ml-0.5">*</span>
           </span>
         ),
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Select
-              value={row.original.salaryHead || undefined}
-              onValueChange={(value) => updateField(row.original.id, "salaryHead", value)}
-              disabled={!isEditing}
-            >
-              <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[160px] text-sm">
-                <SelectValue placeholder="Select Salary Head" />
-              </SelectTrigger>
-              <SelectContent>
-                {salaryHeadOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          );
-        },
+        cell: ({ row }) => (
+          <Select
+            value={row.original.salaryHead || undefined}
+            onValueChange={(value) => updateField(row.original.id, "salaryHead", value)}
+          >
+            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+              <SelectValue placeholder="Select Salary Head" />
+            </SelectTrigger>
+            <SelectContent>
+              {SALARY_HEAD_OPTIONS.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ),
       },
       {
         accessorKey: "noOfInst",
         header: "NO. OF INST.",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Input
-              type="number"
-              value={row.original.noOfInst}
-              onChange={(e) => updateField(row.original.id, "noOfInst", e.target.value)}
-              disabled={!isEditing}
-              placeholder="0"
-              className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default font-medium min-w-[80px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <Input
+            type="number"
+            value={row.original.noOfInst}
+            onChange={(e) => updateField(row.original.id, "noOfInst", e.target.value)}
+            placeholder="0"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[80px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "instRs",
         header: "INST. RS.",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Input
-              value={row.original.instRs}
-              onChange={(e) => updateField(row.original.id, "instRs", e.target.value)}
-              disabled={!isEditing}
-              placeholder="0.00"
-              className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default font-medium min-w-[95px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <Input
+            value={row.original.instRs}
+            onChange={(e) => updateField(row.original.id, "instRs", e.target.value)}
+            placeholder="0.00"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[95px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "disbursedAmt",
         header: "DISBURSED AMT.",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <Input
-              value={row.original.disbursedAmt}
-              onChange={(e) => updateField(row.original.id, "disbursedAmt", e.target.value)}
-              disabled={!isEditing}
-              placeholder="0.00"
-              className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default font-medium min-w-[110px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <Input
+            value={row.original.disbursedAmt}
+            onChange={(e) => updateField(row.original.id, "disbursedAmt", e.target.value)}
+            placeholder="0.00"
+            className="h-9 px-3 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg font-medium min-w-[110px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "insStartDate",
         header: "INS. START DATE",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <DatePickerInput
-              value={row.original.insStartDate}
-              onChange={(value) => updateField(row.original.id, "insStartDate", value)}
-              placeholder="Select Date"
-              disabled={!isEditing}
-              className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[140px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <DatePickerInput
+            value={row.original.insStartDate}
+            onChange={(value) => updateField(row.original.id, "insStartDate", value)}
+            placeholder="Select Date"
+            className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[140px] text-sm"
+          />
+        ),
       },
       {
         accessorKey: "dueDate",
         header: "DUE DATE",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <DatePickerInput
-              value={row.original.dueDate}
-              onChange={(value) => updateField(row.original.id, "dueDate", value)}
-              placeholder="Select Date"
-              disabled={!isEditing}
-              className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[140px] text-sm"
-            />
-          );
-        },
+        cell: ({ row }) => (
+          <DatePickerInput
+            value={row.original.dueDate}
+            onChange={(value) => updateField(row.original.id, "dueDate", value)}
+            placeholder="Select Date"
+            className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[140px] text-sm"
+          />
+        ),
       },
       {
         id: "actions",
         header: "ACTION",
-        cell: ({ row }) => {
-          const isEditing = editingRowIds[row.original.id];
-          return (
-            <div className="flex items-center justify-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => toggleEdit(row.original.id)}
-                className={`h-9 w-9 rounded-lg border transition-all ${isEditing
-                  ? "border-green-200 bg-green-50 text-green-600 hover:bg-green-100 dark:border-green-900 dark:bg-green-950/30 dark:text-green-400"
-                  : "text-yellow-600 hover:text-yellow-600"
-                  }`}
-              >
-                {isEditing ? <Check className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                onClick={() => deleteLoan(row.original.id)}
-                className="h-9 w-9 rounded-lg text-red-700 hover:text-red-700 transition-all cursor-pointer"
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          );
-        },
+        cell: ({ row }) => (
+          <div className="flex items-center justify-center">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              onClick={() => deleteLoan(row.original.id)}
+              className="h-9 w-9 rounded-lg text-red-700 hover:text-red-700 transition-all cursor-pointer"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ),
       },
     ],
-    [editingRowIds]
+    [deleteLoan, updateField]
   );
 
   const table = useReactTable({

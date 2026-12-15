@@ -353,7 +353,7 @@ export function ExamDetailsDialog({ open, onOpenChange, exams, onSave }: ExamDet
                 </DialogHeader>
 
                 <div className="flex-1 overflow-y-auto pr-1">
-                    <div className="border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950">
+                    <div className="border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 select-none cursor-default [&_input:not(:disabled)]:select-text [&_input:not(:disabled)]:cursor-text">
                         <DataTable
                             table={table}
                             isLoading={false}
