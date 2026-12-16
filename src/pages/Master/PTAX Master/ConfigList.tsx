@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library */
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Edit2, Plus, Trash2, Eye, ArrowLeft } from "lucide-react";
+import { Edit2, Plus, Trash2, Eye, ArrowLeft, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,22 +41,67 @@ function toConfigRecord(config: PTAXConfig): PTAXConfigRecord {
     };
 }
 
+type PTAXFilters = {
+    fromDate: string;
+    toDate: string;
+    branch: string;
+    salaryHead: string;
+    status: string;
+    effectiveDate: string;
+    search: string;
+};
+
+const emptyFilters: PTAXFilters = {
+    fromDate: "",
+    toDate: "",
+    branch: "",
+    salaryHead: "",
+    status: "",
+    effectiveDate: "",
+    search: "",
+};
+
 export default function ConfigList() {
     const { showAlert } = useAlert();
     const navigate = useNavigate();
 
     const [configs, setConfigs] = useState<PTAXConfig[]>(() => getStoredPTAXConfigs());
     const data = useMemo(() => configs.map(toConfigRecord), [configs]);
-    const [statusFilter, setStatusFilter] = useState<string>("");
-    const [branchFilter, setBranchFilter] = useState<string>("");
-    const [salaryHeadFilter, setSalaryHeadFilter] = useState<string>("");
-    const [effectiveDateFilter, setEffectiveDateFilter] = useState<string>("");
-    const [fromDate, setFromDate] = useState<string>("");
-    const [toDate, setToDate] = useState<string>("");
-    const [isDateFiltered, setIsDateFiltered] = useState(false);
-    const [search, setSearch] = useState("");
+    const [draftFilters, setDraftFilters] = useState<PTAXFilters>(emptyFilters);
+    const [appliedFilters, setAppliedFilters] = useState<PTAXFilters>(emptyFilters);
+    const [pageIndex, setPageIndex] = useState(0);
+    const [pageSize, setPageSize] = useState(5);
 
-    const isDateValid = Boolean(fromDate && toDate);
+    const updateDraftFilter = <K extends keyof PTAXFilters>(key: K, value: PTAXFilters[K]) => {
+        setDraftFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const hasActiveFilters =
+        Object.values(draftFilters).some((val) => val.trim() !== "") ||
+        Object.values(appliedFilters).some((val) => val.trim() !== "");
+
+    const applyFilters = () => {
+        if (draftFilters.fromDate && draftFilters.toDate) {
+            const from = parse(draftFilters.fromDate, "dd-MM-yyyy", new Date());
+            const to = parse(draftFilters.toDate, "dd-MM-yyyy", new Date());
+            if (from > to) {
+                showAlert({
+                    title: "Invalid Date Range",
+                    description: "From Date cannot be greater than To Date",
+                    variant: "error",
+                });
+                return;
+            }
+        }
+        setAppliedFilters(draftFilters);
+        setPageIndex(0);
+    };
+
+    const handleClearFilters = () => {
+        setDraftFilters(emptyFilters);
+        setAppliedFilters(emptyFilters);
+        setPageIndex(0);
+    };
 
     // Extract unique filter options from active data
     const branches = useMemo(() => Array.from(new Set(data.map((item) => item.branch))), [data]);
@@ -170,33 +215,36 @@ export default function ConfigList() {
 
     const filteredData = useMemo(() => {
         return data.filter((row) => {
-            if (search &&
-                !row.branch.toLowerCase().includes(search.toLowerCase()) &&
-                !row.company.toLowerCase().includes(search.toLowerCase()) &&
-                !row.salaryHead.toLowerCase().includes(search.toLowerCase())) {
+            const searchTerm = appliedFilters.search.trim().toLowerCase();
+            if (
+                searchTerm &&
+                !row.branch.toLowerCase().includes(searchTerm) &&
+                !row.company.toLowerCase().includes(searchTerm) &&
+                !row.salaryHead.toLowerCase().includes(searchTerm)
+            ) {
                 return false;
             }
 
-            if (statusFilter && statusFilter !== "all" && row.status !== statusFilter) {
+            if (appliedFilters.status && appliedFilters.status !== "all" && row.status !== appliedFilters.status) {
                 return false;
             }
 
-            if (branchFilter && branchFilter !== "all" && row.branch !== branchFilter) {
+            if (appliedFilters.branch && appliedFilters.branch !== "all" && row.branch !== appliedFilters.branch) {
                 return false;
             }
 
-            if (salaryHeadFilter && salaryHeadFilter !== "all" && row.salaryHead !== salaryHeadFilter) {
+            if (appliedFilters.salaryHead && appliedFilters.salaryHead !== "all" && row.salaryHead !== appliedFilters.salaryHead) {
                 return false;
             }
 
-            if (effectiveDateFilter && effectiveDateFilter !== "all" && row.effectiveDate !== effectiveDateFilter) {
+            if (appliedFilters.effectiveDate && appliedFilters.effectiveDate !== "all" && row.effectiveDate !== appliedFilters.effectiveDate) {
                 return false;
             }
 
-            if (isDateFiltered && (fromDate || toDate)) {
+            if (appliedFilters.fromDate || appliedFilters.toDate) {
                 const rowDate = parse(row.effectiveDate, "dd-MM-yyyy", new Date());
-                const from = fromDate ? parse(fromDate, "dd-MM-yyyy", new Date()) : null;
-                const to = toDate ? parse(toDate, "dd-MM-yyyy", new Date()) : null;
+                const from = appliedFilters.fromDate ? parse(appliedFilters.fromDate, "dd-MM-yyyy", new Date()) : null;
+                const to = appliedFilters.toDate ? parse(appliedFilters.toDate, "dd-MM-yyyy", new Date()) : null;
 
                 return (
                     (!from || rowDate >= from) &&
@@ -206,7 +254,7 @@ export default function ConfigList() {
 
             return true;
         });
-    }, [data, search, statusFilter, branchFilter, salaryHeadFilter, effectiveDateFilter, isDateFiltered, fromDate, toDate]);
+    }, [data, appliedFilters]);
 
     const table = useReactTable({
         data: filteredData,
@@ -214,11 +262,22 @@ export default function ConfigList() {
         getCoreRowModel: getCoreRowModel(),
         getFilteredRowModel: getFilteredRowModel(),
         getPaginationRowModel: getPaginationRowModel(),
-        initialState: {
+        state: {
             pagination: {
-                pageSize: 5,
+                pageIndex,
+                pageSize,
+            },
+        },
+        onPaginationChange: (updater) => {
+            if (typeof updater === "function") {
+                const next = updater({ pageIndex, pageSize });
+                setPageIndex(next.pageIndex);
+                setPageSize(next.pageSize);
+            } else {
+                setPageIndex(updater.pageIndex);
+                setPageSize(updater.pageSize);
             }
-        }
+        },
     });
 
     return (
@@ -248,17 +307,17 @@ export default function ConfigList() {
                 <div className="flex flex-wrap gap-4">
                     <div className="flex items-center gap-2 flex-wrap">
                         <DatePickerInput
-                            value={fromDate}
-                            onChange={setFromDate}
+                            value={draftFilters.fromDate}
+                            onChange={(val) => updateDraftFilter("fromDate", val)}
                             placeholder="From Date"
                         />
                         <DatePickerInput
-                            value={toDate}
-                            onChange={setToDate}
+                            value={draftFilters.toDate}
+                            onChange={(val) => updateDraftFilter("toDate", val)}
                             placeholder="To Date"
                         />
 
-                        <Select value={branchFilter || "all"} onValueChange={setBranchFilter}>
+                        <Select value={draftFilters.branch} onValueChange={(val) => updateDraftFilter("branch", val)}>
                             <SelectTrigger className="w-40">
                                 <SelectValue placeholder="Branches" />
                             </SelectTrigger>
@@ -270,7 +329,7 @@ export default function ConfigList() {
                             </SelectContent>
                         </Select>
 
-                        <Select value={salaryHeadFilter || "all"} onValueChange={setSalaryHeadFilter}>
+                        <Select value={draftFilters.salaryHead} onValueChange={(val) => updateDraftFilter("salaryHead", val)}>
                             <SelectTrigger className="w-40">
                                 <SelectValue placeholder="Salary Head" />
                             </SelectTrigger>
@@ -282,7 +341,7 @@ export default function ConfigList() {
                             </SelectContent>
                         </Select>
 
-                        <Select value={statusFilter || "all"} onValueChange={setStatusFilter}>
+                        <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
                             <SelectTrigger className="w-40">
                                 <SelectValue placeholder="Status" />
                             </SelectTrigger>
@@ -294,7 +353,7 @@ export default function ConfigList() {
                             </SelectContent>
                         </Select>
 
-                        <Select value={effectiveDateFilter || "all"} onValueChange={setEffectiveDateFilter}>
+                        <Select value={draftFilters.effectiveDate} onValueChange={(val) => updateDraftFilter("effectiveDate", val)}>
                             <SelectTrigger className="w-40">
                                 <SelectValue placeholder="Effective Date" />
                             </SelectTrigger>
@@ -306,41 +365,42 @@ export default function ConfigList() {
                             </SelectContent>
                         </Select>
 
-                        <Input
-                            placeholder="Search Branch/Company"
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            className="w-auto"
-                        />
+                        <div className="relative">
+                            <Input
+                                placeholder="Search Branch/Company"
+                                value={draftFilters.search}
+                                onChange={(e) => updateDraftFilter("search", e.target.value)}
+                                className="w-auto pr-8"
+                            />
+                            {draftFilters.search && (
+                                <button
+                                    type="button"
+                                    onClick={() => updateDraftFilter("search", "")}
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                                >
+                                    <X size={16} />
+                                </button>
+                            )}
+                        </div>
 
                         <Button
-                            size="sm"
-                            disabled={!isDateValid && !isDateFiltered}
-                            onClick={() => {
-                                if (fromDate && toDate) {
-                                    const from = parse(fromDate, "dd-MM-yyyy", new Date());
-                                    const to = parse(toDate, "dd-MM-yyyy", new Date());
-                                    if (from > to) {
-                                        showAlert({
-                                            title: 'Invalid Date Range',
-                                            description: "From Date cannot be greater than To Date",
-                                            variant: 'error',
-                                        })
-                                        return;
-                                    }
-                                }
-
-                                if (isDateFiltered) {
-                                    setFromDate("");
-                                    setToDate("");
-                                    setIsDateFiltered(false);
-                                } else {
-                                    setIsDateFiltered(true);
-                                }
-                            }}
+                            type="button"
+                            onClick={applyFilters}
+                            className="gap-2 bg-theme text-white dark:bg-theme dark:text-white cursor-pointer"
                         >
-                            {isDateFiltered ? "Clear" : "Filter"}
+                            Filters
                         </Button>
+
+                        {hasActiveFilters && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleClearFilters}
+                                className="gap-2 cursor-pointer"
+                            >
+                                Clear
+                            </Button>
+                        )}
                     </div>
 
                     <div className="flex flex-1 items-center gap-2 justify-end">
@@ -367,14 +427,8 @@ export default function ConfigList() {
                 />
 
                 <Pagination
-                    pageIndex={table.getState().pagination.pageIndex}
-                    setPageIndex={(updater) => {
-                        if (typeof updater === "function") {
-                            table.setPageIndex(updater(table.getState().pagination.pageIndex));
-                        } else {
-                            table.setPageIndex(updater);
-                        }
-                    }}
+                    pageIndex={pageIndex}
+                    setPageIndex={setPageIndex}
                     isNextDisabled={!table.getCanNextPage()}
                 />
             </Card>

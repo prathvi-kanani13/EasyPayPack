@@ -23,24 +23,47 @@ import {
     saveStoredSlabConfigs,
 } from "./slabSalaryStore";
 
+interface SlabListFilters {
+    search: string;
+    grade: string;
+    status: string;
+}
+
+const emptyFilters: SlabListFilters = {
+    search: "",
+    grade: "",
+    status: "",
+};
+
 export default function GradeDesignationSlabList() {
     const navigate = useNavigate();
     const { showAlert } = useAlert();
 
     const [data, setData] = useState<SlabConfigRecord[]>(() => getStoredSlabConfigs());
-    const [globalFilter, setGlobalFilter] = useState("");
-    const [gradeFilter, setGradeFilter] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
+    const [draftFilters, setDraftFilters] = useState<SlabListFilters>(emptyFilters);
+    const [appliedFilters, setAppliedFilters] = useState<SlabListFilters>(emptyFilters);
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(5);
 
-    // Handle Clear Filters
-    const handleClearFilters = () => {
-        setGlobalFilter("");
-        setGradeFilter("");
-        setStatusFilter("");
+    const updateDraftFilter = <K extends keyof SlabListFilters>(key: K, value: SlabListFilters[K]) => {
+        setDraftFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const applyFilters = () => {
+        setAppliedFilters(draftFilters);
         setPageIndex(0);
     };
+
+    // Handle Clear Filters
+    const handleClearFilters = () => {
+        setDraftFilters(emptyFilters);
+        setAppliedFilters(emptyFilters);
+        setPageIndex(0);
+    };
+
+    const hasActiveFilters =
+        Object.values(draftFilters).some((val) => val.trim() !== "") ||
+        Object.values(appliedFilters).some((val) => val.trim() !== "");
 
     const confirmDelete = useCallback((id: string) => {
         showAlert({
@@ -65,31 +88,31 @@ export default function GradeDesignationSlabList() {
         });
     }, [showAlert]);
 
-    // Filtered data based on search and drop-downs
+    // Filtered data based on applied search and drop-downs
     const filteredData = useMemo(() => {
         return data.filter((item) => {
             // Grade filter
-            if (gradeFilter && gradeFilter !== "all" && item.grade.toLowerCase() !== gradeFilter.toLowerCase()) {
+            if (appliedFilters.grade && appliedFilters.grade !== "all" && item.grade.toLowerCase() !== appliedFilters.grade.toLowerCase()) {
                 return false;
             }
 
             // Status filter
-            if (statusFilter && statusFilter !== "all" && item.status.toLowerCase() !== statusFilter.toLowerCase()) {
+            if (appliedFilters.status && appliedFilters.status !== "all" && item.status.toLowerCase() !== appliedFilters.status.toLowerCase()) {
                 return false;
             }
 
             // Search filter
-            if (globalFilter) {
-                const searchLower = globalFilter.toLowerCase();
+            const searchTerm = appliedFilters.search.trim().toLowerCase();
+            if (searchTerm) {
                 const matchesSearch =
-                    item.grade.toLowerCase().includes(searchLower) ||
-                    item.designation.toLowerCase().includes(searchLower);
+                    item.grade.toLowerCase().includes(searchTerm) ||
+                    item.designation.toLowerCase().includes(searchTerm);
                 if (!matchesSearch) return false;
             }
 
             return true;
         });
-    }, [data, gradeFilter, statusFilter, globalFilter]);
+    }, [data, appliedFilters]);
 
     // Columns Definition
     const columns = useMemo<ColumnDef<SlabConfigRecord>[]>(
@@ -232,19 +255,14 @@ export default function GradeDesignationSlabList() {
                         <div className="relative">
                             <Input
                                 placeholder="Search Designation"
-                                value={globalFilter}
-                                onChange={(e) => {
-                                    setGlobalFilter(e.target.value);
-                                    setPageIndex(0);
-                                }}
+                                value={draftFilters.search}
+                                onChange={(e) => updateDraftFilter("search", e.target.value)}
                                 className=""
                             />
-                            {globalFilter && (
+                            {draftFilters.search && (
                                 <button
-                                    onClick={() => {
-                                        setGlobalFilter("");
-                                        setPageIndex(0);
-                                    }}
+                                    type="button"
+                                    onClick={() => updateDraftFilter("search", "")}
                                     className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                                 >
                                     <X size={16} />
@@ -253,10 +271,7 @@ export default function GradeDesignationSlabList() {
                         </div>
 
                         {/* Grade Dropdown Filter */}
-                        <Select value={gradeFilter} onValueChange={(val) => {
-                            setGradeFilter(val);
-                            setPageIndex(0);
-                        }}>
+                        <Select value={draftFilters.grade} onValueChange={(val) => updateDraftFilter("grade", val)}>
                             <SelectTrigger className="w-35">
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
@@ -271,10 +286,7 @@ export default function GradeDesignationSlabList() {
                         </Select>
 
                         {/* Status Dropdown Filter */}
-                        <Select value={statusFilter} onValueChange={(val) => {
-                            setStatusFilter(val);
-                            setPageIndex(0);
-                        }}>
+                        <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
                             <SelectTrigger className="w-35">
                                 <SelectValue placeholder="Status" />
                             </SelectTrigger>
@@ -285,13 +297,26 @@ export default function GradeDesignationSlabList() {
                             </SelectContent>
                         </Select>
 
-                        {/* Reset Button */}
+                        {/* Apply Filters Button */}
                         <Button
-                            size="sm"
-                            onClick={handleClearFilters}
+                            type="button"
+                            onClick={applyFilters}
+                            className="gap-2 bg-theme text-white dark:bg-theme dark:text-white cursor-pointer"
                         >
-                            Clear
+                            Filters
                         </Button>
+
+                        {/* Clear Filters Button */}
+                        {hasActiveFilters && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handleClearFilters}
+                                className="gap-2 cursor-pointer"
+                            >
+                                Clear
+                            </Button>
+                        )}
                     </div>
 
                     {/* Rows Per Page */}

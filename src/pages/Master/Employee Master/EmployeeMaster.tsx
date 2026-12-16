@@ -17,6 +17,37 @@ import { ImportDialog } from "@/components/ImportDialog";
 import { downloadSampleExcel } from "@/utils/excelImport";
 import { type Employee, getStoredEmployees, saveStoredEmployees } from "./employeeStore";
 
+interface EmployeeFilters {
+    search: string;
+    status: string;
+    department: string;
+    designation: string;
+    location: string;
+    employeeType: string;
+    doj: string;
+    reportingManager: string;
+    gender: string;
+    bloodGroup: string;
+    workStatus: string;
+}
+
+const emptyFilters: EmployeeFilters = {
+    search: "",
+    status: "",
+    department: "",
+    designation: "",
+    location: "",
+    employeeType: "",
+    doj: "",
+    reportingManager: "",
+    gender: "",
+    bloodGroup: "",
+    workStatus: "",
+};
+
+const matchesSelectFilter = (value: string, filter: string) =>
+    !filter || filter === "All" || value === filter;
+
 export default function EmployeeMaster() {
     const navigate = useNavigate();
     const { showAlert } = useAlert();
@@ -64,24 +95,23 @@ export default function EmployeeMaster() {
         setImportDialogOpen(true);
     };
 
-    const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
-    const [departmentFilter, setDepartmentFilter] = useState("");
-    const [designationFilter, setDesignationFilter] = useState("");
-    const [locationFilter, setLocationFilter] = useState("");
-    const [employeeTypeFilter, setEmployeeTypeFilter] = useState("");
-    const [fromDate, setFromDate] = useState("");
-    const [toDate, setToDate] = useState("");
-    const [reportingManagerFilter, setReportingManagerFilter] = useState("");
-    const [genderFilter, setGenderFilter] = useState("");
-    const [bloodGroupFilter, setBloodGroupFilter] = useState("");
-    const [workStatusFilter, setWorkStatusFilter] = useState("");
+    const [draftFilters, setDraftFilters] = useState<EmployeeFilters>(emptyFilters);
+    const [appliedFilters, setAppliedFilters] = useState<EmployeeFilters>(emptyFilters);
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(10);
 
+    const updateDraftFilter = <K extends keyof EmployeeFilters>(key: K, value: EmployeeFilters[K]) => {
+        setDraftFilters((prev) => ({ ...prev, [key]: value }));
+    };
+
+    const applyFilters = () => {
+        setAppliedFilters(draftFilters);
+        setPageIndex(0);
+    };
+
     const filteredData = useMemo(() => {
         return employees.filter((item) => {
-            const searchTerm = search.trim().toLowerCase();
+            const searchTerm = appliedFilters.search.trim().toLowerCase();
             const matchesSearch =
                 !searchTerm ||
                 item.code.toLowerCase().includes(searchTerm) ||
@@ -89,47 +119,23 @@ export default function EmployeeMaster() {
                 item.email.toLowerCase().includes(searchTerm) ||
                 item.mobile.toLowerCase().includes(searchTerm);
 
-            const matchesStatus =
-                !statusFilter || item.status === statusFilter;
-
-            const matchesDepartment =
-                !departmentFilter || item.department === departmentFilter;
-
-            const matchesDesignation =
-                !designationFilter || item.designation === designationFilter;
-
-            const matchesLocation =
-                !locationFilter || item.location === locationFilter;
-
-            const matchesEmployeeType =
-                !employeeTypeFilter || item.employeeType === employeeTypeFilter;
-
-            const matchesReportingManager =
-                !reportingManagerFilter || item.reportingManager === reportingManagerFilter;
-
-            const matchesGender =
-                !genderFilter || item.gender === genderFilter;
-
-            const matchesBloodGroup =
-                !bloodGroupFilter || item.bloodGroup === bloodGroupFilter;
-
-            const matchesWorkStatus =
-                !workStatusFilter || item.workStatus === workStatusFilter;
+            const matchesDoj = !appliedFilters.doj || item.doj === appliedFilters.doj;
 
             return (
                 matchesSearch &&
-                matchesStatus &&
-                matchesDepartment &&
-                matchesDesignation &&
-                matchesLocation &&
-                matchesEmployeeType &&
-                matchesReportingManager &&
-                matchesGender &&
-                matchesBloodGroup &&
-                matchesWorkStatus
+                matchesDoj &&
+                matchesSelectFilter(item.status, appliedFilters.status) &&
+                matchesSelectFilter(item.department, appliedFilters.department) &&
+                matchesSelectFilter(item.designation, appliedFilters.designation) &&
+                matchesSelectFilter(item.location, appliedFilters.location) &&
+                matchesSelectFilter(item.employeeType, appliedFilters.employeeType) &&
+                matchesSelectFilter(item.reportingManager, appliedFilters.reportingManager) &&
+                matchesSelectFilter(item.gender, appliedFilters.gender) &&
+                matchesSelectFilter(item.bloodGroup, appliedFilters.bloodGroup) &&
+                matchesSelectFilter(item.workStatus, appliedFilters.workStatus)
             );
         });
-    }, [employees, search, statusFilter, departmentFilter, designationFilter, locationFilter, employeeTypeFilter, reportingManagerFilter, genderFilter, bloodGroupFilter, workStatusFilter]);
+    }, [employees, appliedFilters]);
 
     const columns = useMemo<ColumnDef<Employee>[]>(
         () => [
@@ -264,32 +270,13 @@ export default function EmployeeMaster() {
     });
 
     const hasActiveFilters =
-        search ||
-        statusFilter !== "" ||
-        departmentFilter !== "All" ||
-        designationFilter !== "All" ||
-        locationFilter !== "All" ||
-        employeeTypeFilter !== "All" ||
-        fromDate ||
-        toDate ||
-        reportingManagerFilter !== "All" ||
-        genderFilter !== "All" ||
-        bloodGroupFilter !== "All" ||
-        workStatusFilter !== "All";
+        Object.values(draftFilters).some((val) => val.trim() !== "") ||
+        Object.values(appliedFilters).some((val) => val.trim() !== "");
 
     const clearAll = () => {
-        setSearch("");
-        setStatusFilter("");
-        setDepartmentFilter("");
-        setDesignationFilter("");
-        setLocationFilter("");
-        setEmployeeTypeFilter("");
-        setFromDate("");
-        setToDate("");
-        setReportingManagerFilter("");
-        setGenderFilter("");
-        setBloodGroupFilter("");
-        setWorkStatusFilter("");
+        setDraftFilters(emptyFilters);
+        setAppliedFilters(emptyFilters);
+        setPageIndex(0);
     };
 
     const handleImportEmployees = (rows: Record<string, string>[], fileName: string) => {
@@ -377,7 +364,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Status
                                 </Label>
-                                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Status" />
                                     </SelectTrigger>
@@ -392,7 +379,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Department
                                 </Label>
-                                <Select value={departmentFilter} onValueChange={setDepartmentFilter}>
+                                <Select value={draftFilters.department} onValueChange={(val) => updateDraftFilter("department", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Department" />
                                     </SelectTrigger>
@@ -409,7 +396,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Designation
                                 </Label>
-                                <Select value={designationFilter} onValueChange={setDesignationFilter}>
+                                <Select value={draftFilters.designation} onValueChange={(val) => updateDraftFilter("designation", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Designation" />
                                     </SelectTrigger>
@@ -426,7 +413,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Location
                                 </Label>
-                                <Select value={locationFilter} onValueChange={setLocationFilter}>
+                                <Select value={draftFilters.location} onValueChange={(val) => updateDraftFilter("location", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Location" />
                                     </SelectTrigger>
@@ -443,7 +430,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Employee Type
                                 </Label>
-                                <Select value={employeeTypeFilter} onValueChange={setEmployeeTypeFilter}>
+                                <Select value={draftFilters.employeeType} onValueChange={(val) => updateDraftFilter("employeeType", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Employee Type" />
                                     </SelectTrigger>
@@ -461,8 +448,8 @@ export default function EmployeeMaster() {
                                     Date of Joining
                                 </Label>
                                 <DatePickerInput
-                                    value={fromDate}
-                                    onChange={setFromDate}
+                                    value={draftFilters.doj}
+                                    onChange={(val) => updateDraftFilter("doj", val)}
                                     placeholder="Select Date"
                                     className="w-full"
                                 />
@@ -471,7 +458,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Reporting Manager
                                 </Label>
-                                <Select value={reportingManagerFilter} onValueChange={setReportingManagerFilter}>
+                                <Select value={draftFilters.reportingManager} onValueChange={(val) => updateDraftFilter("reportingManager", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Reporting Manager" />
                                     </SelectTrigger>
@@ -487,7 +474,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Gender
                                 </Label>
-                                <Select value={genderFilter} onValueChange={setGenderFilter}>
+                                <Select value={draftFilters.gender} onValueChange={(val) => updateDraftFilter("gender", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Gender" />
                                     </SelectTrigger>
@@ -502,7 +489,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Blood Group
                                 </Label>
-                                <Select value={bloodGroupFilter} onValueChange={setBloodGroupFilter}>
+                                <Select value={draftFilters.bloodGroup} onValueChange={(val) => updateDraftFilter("bloodGroup", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Blood Group" />
                                     </SelectTrigger>
@@ -519,7 +506,7 @@ export default function EmployeeMaster() {
                                 <Label className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2 block">
                                     Work Status
                                 </Label>
-                                <Select value={workStatusFilter} onValueChange={setWorkStatusFilter}>
+                                <Select value={draftFilters.workStatus} onValueChange={(val) => updateDraftFilter("workStatus", val)}>
                                     <SelectTrigger className="w-full">
                                         <SelectValue placeholder="Select Work Status" />
                                     </SelectTrigger>
@@ -537,14 +524,14 @@ export default function EmployeeMaster() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4.5 h-4.5" />
                                 <Input
                                     placeholder="Search by Employee Code, Name, Email, Mobile..."
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
+                                    value={draftFilters.search}
+                                    onChange={(e) => updateDraftFilter("search", e.target.value)}
                                     className="pl-10 pr-10 w-full"
                                 />
-                                {search && (
+                                {draftFilters.search && (
                                     <button
                                         type="button"
-                                        onClick={() => setSearch("")}
+                                        onClick={() => updateDraftFilter("search", "")}
                                         className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                     >
                                         <X size={16} />
@@ -552,11 +539,15 @@ export default function EmployeeMaster() {
                                 )}
                             </div>
                             <div className="flex items-center gap-2">
-                                <Button className="gap-2 bg-theme text-white dark:bg-theme dark:text-white">
+                                <Button
+                                    type="button"
+                                    onClick={applyFilters}
+                                    className="gap-2 bg-theme text-white dark:bg-theme dark:text-white cursor-pointer"
+                                >
                                     Filters
                                 </Button>
                                 {hasActiveFilters && (
-                                    <Button onClick={clearAll} variant="outline" className="gap-2">
+                                    <Button type="button" onClick={clearAll} variant="outline" className="gap-2 cursor-pointer">
                                         Clear
                                     </Button>
                                 )}
