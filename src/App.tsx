@@ -25,7 +25,6 @@ import SalaryHeadMaster from "./pages/Master/SalaryHeadMaster/SalaryHeadMaster";
 import SalaryHead from "./pages/Master/SalaryHeadMaster/SalaryHead";
 import ConfigList from "./pages/Master/PTAX Master/ConfigList";
 import ConfigForm from "./pages/Master/PTAX Master/ConfigForm";
-import ViewConfig from "./pages/Master/PTAX Master/ViewConfig";
 
 function ThemeController() {
   const location = useLocation()
@@ -123,11 +122,15 @@ function App() {
             <Route path="master" element={<GradeDesignationMaster />} />
             <Route path="slab-list" element={<GradeDesignationSlabList />} />
             <Route path="slab-salary" element={<GradeDesignationSlabSalary />} />
+            <Route path="slab-salary/add" element={<GradeDesignationSlabSalary />} />
+            <Route path="slab-salary/view/:id" element={<GradeDesignationSlabSalary />} />
+            <Route path="slab-salary/edit/:id" element={<GradeDesignationSlabSalary />} />
           </Route>
 
           <Route path="/salary-head">
             <Route path="master" element={<SalaryHeadMaster />} />
             <Route path="add" element={<SalaryHead />} />
+            <Route path="view/:id" element={<SalaryHead />} />
             <Route path="edit/:id" element={<SalaryHead />} />
           </Route>
 
@@ -135,7 +138,7 @@ function App() {
             <Route path="master" element={<ConfigList />} />
             <Route path="add" element={<ConfigForm />} />
             <Route path="edit/:id" element={<ConfigForm />} />
-            <Route path="view/:id" element={<ViewConfig />} />
+            <Route path="view/:id" element={<ConfigForm />} />
           </Route>
         </Route>
 

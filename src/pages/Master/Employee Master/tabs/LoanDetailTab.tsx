@@ -28,23 +28,33 @@ export interface LoanRecord {
   dueDate: string;
 }
 
-export default function LoanDetailTab({ readOnly = false }: { readOnly?: boolean }) {
-  const [loans, setLoans] = useState<LoanRecord[]>([
-    {
-      id: "1",
-      bank: "",
-      branch: "",
-      type: "",
-      accountNo: "",
-      accountName: "",
-      salaryHead: "",
-      noOfInst: "0",
-      instRs: "0.00",
-      disbursedAmt: "0.00",
-      insStartDate: "",
-      dueDate: "",
-    },
-  ]);
+export default function LoanDetailTab({
+  readOnly = false,
+  isAddMode = false,
+}: {
+  readOnly?: boolean;
+  isAddMode?: boolean;
+}) {
+  const [loans, setLoans] = useState<LoanRecord[]>(() =>
+    isAddMode
+      ? []
+      : [
+          {
+            id: "1",
+            bank: "",
+            branch: "",
+            type: "",
+            accountNo: "",
+            accountName: "",
+            salaryHead: "",
+            noOfInst: "",
+            instRs: "",
+            disbursedAmt: "",
+            insStartDate: "",
+            dueDate: "",
+          },
+        ]
+  );
 
   const updateField = useCallback((id: string, field: keyof LoanRecord, value: string) => {
     setLoans((prev) =>
@@ -66,9 +76,9 @@ export default function LoanDetailTab({ readOnly = false }: { readOnly?: boolean
       accountNo: "",
       accountName: "",
       salaryHead: "",
-      noOfInst: "0",
-      instRs: "0.00",
-      disbursedAmt: "0.00",
+      noOfInst: "",
+      instRs: "",
+      disbursedAmt: "",
       insStartDate: "",
       dueDate: "",
     };
@@ -307,18 +317,32 @@ export default function LoanDetailTab({ readOnly = false }: { readOnly?: boolean
   return (
     <div className="flex flex-col gap-4">
       <Card className="p-4 gap-4 rounded-sm shadow-sm bg-white dark:bg-background border dark:border-gray-700 overflow-hidden">
-        {/* Title and Icon */}
-        <div className="flex items-center gap-2.5">
-          <div className="p-1.5 bg-theme/10 rounded-lg">
-            <Wallet className="w-5 h-5 text-theme" />
+        {/* Title, Icon, and Add Button on top */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 bg-theme/10 rounded-lg">
+              <Wallet className="w-5 h-5 text-theme" />
+            </div>
+            <h2 className="text-base font-bold text-[#202C4B] dark:text-white">
+              Loan Details
+            </h2>
           </div>
-          <h2 className="text-base font-bold text-[#202C4B] dark:text-white">
-            Loan Details
-          </h2>
+
+          {!readOnly && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={addNewLoan}
+              className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-4 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
+            >
+              <Plus className="h-4 w-4 stroke-[3px]" />
+              Add Loan
+            </Button>
+          )}
         </div>
 
         {/* TanStack Table with DataTable styling wrapper */}
-        <div className={`border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 mb-6 ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
+        <div className={`border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
           <DataTable
             table={table}
             isLoading={false}
@@ -343,21 +367,6 @@ export default function LoanDetailTab({ readOnly = false }: { readOnly?: boolean
             }
           />
         </div>
-
-        {/* Add Loan Button */}
-        {!readOnly && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={addNewLoan}
-              className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-5 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
-            >
-              <Plus className="h-4 w-4 stroke-[3px]" />
-              Add Loan
-            </Button>
-          </div>
-        )}
       </Card>
     </div>
   );

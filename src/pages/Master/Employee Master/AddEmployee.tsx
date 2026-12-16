@@ -93,8 +93,8 @@ export default function AddEmployee() {
             ),
         },
         { id: "payslip", label: "Pay Slip", component: <PaySlipTab ref={paySlipRef} readOnly={isViewMode} /> },
-        { id: "nominees", label: "Nominees", component: <NomineesTab readOnly={isViewMode} /> },
-        { id: "loandetail", label: "Loan Detail", component: <LoanDetailTab readOnly={isViewMode} /> },
+        { id: "nominees", label: "Nominees", component: <NomineesTab readOnly={isViewMode} isAddMode={!isViewMode && !isEditMode} /> },
+        { id: "loandetail", label: "Loan Detail", component: <LoanDetailTab readOnly={isViewMode} isAddMode={!isViewMode && !isEditMode} /> },
         { id: "pfdetails", label: "PF Details", component: <PFDetailsTab readOnly={isViewMode} /> },
         { id: "photoscan", label: "Photo Scan", component: <PhotoScanTab readOnly={isViewMode} /> },
     ];

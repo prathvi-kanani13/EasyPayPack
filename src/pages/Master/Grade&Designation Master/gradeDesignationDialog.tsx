@@ -20,6 +20,17 @@ type MasterRecord = {
   addInDaily: boolean;
 };
 
+type DialogFormValues = {
+  type: "Grade" | "Designation" | "";
+  code: string;
+  shortName: string;
+  description: string;
+  active: boolean;
+  sortOrder: number | "";
+  exempted: boolean;
+  addInDaily: boolean;
+};
+
 type GradeDesignationDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -36,14 +47,14 @@ export default function GradeDesignationDialog({
   suggestedSortOrder
 }: GradeDesignationDialogProps) {
 
-  const { register, handleSubmit, control, reset } = useForm<Omit<MasterRecord, "id">>({
+  const { register, handleSubmit, control, reset } = useForm<DialogFormValues>({
     defaultValues: {
-      type: "Grade",
+      type: "",
       code: "",
       shortName: "",
       description: "",
       active: true,
-      sortOrder: suggestedSortOrder,
+      sortOrder: "",
       exempted: false,
       addInDaily: false,
     }
@@ -65,21 +76,25 @@ export default function GradeDesignationDialog({
         });
       } else {
         reset({
-          type: "Grade",
+          type: "",
           code: "",
           shortName: "",
           description: "",
           active: true,
-          sortOrder: suggestedSortOrder,
+          sortOrder: "",
           exempted: false,
           addInDaily: false,
         });
       }
     }
-  }, [initialData, reset, open, suggestedSortOrder]);
+  }, [initialData, reset, open]);
 
-  const handleFormSubmit = (formData: Omit<MasterRecord, "id">) => {
-    onSubmit(formData);
+  const handleFormSubmit = (formData: DialogFormValues) => {
+    onSubmit({
+      ...formData,
+      type: (formData.type || "Grade") as "Grade" | "Designation",
+      sortOrder: Number(formData.sortOrder) || suggestedSortOrder,
+    });
     onOpenChange(false);
   };
 
@@ -100,10 +115,11 @@ export default function GradeDesignationDialog({
                 <Controller
                   control={control}
                   name="type"
+                  rules={{ required: true }}
                   render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
                       <SelectTrigger className="w-full">
-                        <SelectValue />
+                        <SelectValue placeholder="Select Type" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Grade">Grade</SelectItem>
@@ -136,7 +152,7 @@ export default function GradeDesignationDialog({
                 <Label>Sort Order</Label>
                 <Input
                   type="number"
-                  {...register("sortOrder", { required: true, valueAsNumber: true })}
+                  {...register("sortOrder", { required: true })}
                   placeholder="Enter Sort Order"
                 />
               </div>

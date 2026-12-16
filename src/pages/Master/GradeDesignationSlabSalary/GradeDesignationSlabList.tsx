@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Plus, ArrowLeft, Eye, Edit2, X } from "lucide-react";
+import { Plus, ArrowLeft, Eye, Edit2, Trash2, X } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,43 +17,22 @@ import {
 } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
-import { format } from "date-fns";
-import GradeDesignationSlabDialog from "./GradeDesignationSlabDialog";
-
-interface SlabListRow {
-    id: string;
-    grade: string;
-    designation: string;
-    effectiveDate: string;
-    totalSlabs: number;
-    status: "Active" | "Inactive";
-}
-
-const initialSlabListData: SlabListRow[] = [
-    { id: "1", grade: "Officer", designation: "Software Developer", effectiveDate: "01-01-2026", totalSlabs: 8, status: "Active" },
-    { id: "2", grade: "Manager", designation: "Quality Analyst", effectiveDate: "01-01-2026", totalSlabs: 6, status: "Active" },
-    { id: "3", grade: "Executive", designation: "HR Executive", effectiveDate: "01-01-2026", totalSlabs: 5, status: "Active" },
-    { id: "4", grade: "Staff", designation: "Accountant", effectiveDate: "15-02-2026", totalSlabs: 4, status: "Active" },
-    { id: "5", grade: "Trainee", designation: "System Administrator", effectiveDate: "01-01-2026", totalSlabs: 3, status: "Inactive" },
-    { id: "6", grade: "Officer", designation: "Accountant", effectiveDate: "01-04-2026", totalSlabs: 5, status: "Active" },
-    { id: "7", grade: "Manager", designation: "Software Developer", effectiveDate: "01-01-2026", totalSlabs: 10, status: "Active" },
-    { id: "8", grade: "Executive", designation: "Quality Analyst", effectiveDate: "01-01-2026", totalSlabs: 4, status: "Inactive" }
-];
+import {
+    type SlabConfigRecord,
+    getStoredSlabConfigs,
+    saveStoredSlabConfigs,
+} from "./slabSalaryStore";
 
 export default function GradeDesignationSlabList() {
     const navigate = useNavigate();
     const { showAlert } = useAlert();
 
-    const [data, setData] = useState<SlabListRow[]>(initialSlabListData);
+    const [data, setData] = useState<SlabConfigRecord[]>(() => getStoredSlabConfigs());
     const [globalFilter, setGlobalFilter] = useState("");
     const [gradeFilter, setGradeFilter] = useState("");
     const [statusFilter, setStatusFilter] = useState("");
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(5);
-
-    // Dialog state
-    const [dialogOpen, setDialogOpen] = useState(false);
-    const [selectedRecord, setSelectedRecord] = useState<SlabListRow | null>(null);
 
     // Handle Clear Filters
     const handleClearFilters = () => {
@@ -63,46 +42,28 @@ export default function GradeDesignationSlabList() {
         setPageIndex(0);
     };
 
-    const handleDialogSubmit = (formData: any) => {
-        if (selectedRecord) {
-            // Update
-            setData((prev) =>
-                prev.map((row) =>
-                    row.id === selectedRecord.id
-                        ? {
-                            ...row,
-                            grade: formData.grade,
-                            designation: formData.designation,
-                            status: formData.status,
-                            effectiveDate: formData.effectiveDate || row.effectiveDate,
-                            totalSlabs: Number(formData.totalSlabs) || row.totalSlabs,
-                        }
-                        : row
-                )
-            );
-            showAlert({
-                title: "Success",
-                description: "Slab configuration updated successfully.",
-                variant: "success",
-            });
-        } else {
-            // Add new
-            const newRecord: SlabListRow = {
-                id: `slab-${Date.now()}`,
-                grade: formData.grade,
-                designation: formData.designation,
-                status: formData.status,
-                effectiveDate: formData.effectiveDate || format(new Date(), "dd-MM-yyyy"),
-                totalSlabs: Number(formData.totalSlabs) || 1,
-            };
-            setData((prev) => [...prev, newRecord]);
-            showAlert({
-                title: "Success",
-                description: "Slab configuration added successfully.",
-                variant: "success",
-            });
-        }
-    };
+    const confirmDelete = useCallback((id: string) => {
+        showAlert({
+            title: "Confirm Delete",
+            description: "Are you sure you want to delete this record? This action cannot be undone.",
+            variant: "danger",
+            confirmation: true,
+            buttonText: "Delete",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                setData((prev) => {
+                    const next = prev.filter((item) => item.id !== id);
+                    saveStoredSlabConfigs(next);
+                    return next;
+                });
+                showAlert({
+                    title: "Deleted",
+                    description: "Record deleted successfully.",
+                    variant: "success",
+                });
+            }
+        });
+    }, [showAlert]);
 
     // Filtered data based on search and drop-downs
     const filteredData = useMemo(() => {
@@ -131,7 +92,7 @@ export default function GradeDesignationSlabList() {
     }, [data, gradeFilter, statusFilter, globalFilter]);
 
     // Columns Definition
-    const columns = useMemo<ColumnDef<SlabListRow>[]>(
+    const columns = useMemo<ColumnDef<SlabConfigRecord>[]>(
         () => [
             {
                 accessorKey: "grade",
@@ -155,7 +116,7 @@ export default function GradeDesignationSlabList() {
                         'Inactive': 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400 border-red-200 dark:border-red-500/30',
                     };
                     return (
-                        <Badge variant="outline" className={`${variants[status]} border font-bold text-[10px]`}>
+                        <Badge variant="outline" className={`${variants[status] || ""} border font-bold text-[10px]`}>
                             {status}
                         </Badge>
                     );
@@ -170,7 +131,12 @@ export default function GradeDesignationSlabList() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
-                            onClick={() => navigate("/grade-designation/slab-salary", { state: { grade: row.original.grade, designation: row.original.designation, status: row.original.status, effectiveDate: row.original.effectiveDate, mode: "view" } })}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/grade-designation/slab-salary/view/${row.original.id}`, {
+                                    state: { slabConfig: row.original, mode: "view" },
+                                });
+                            }}
                             title="View Details"
                         >
                             <Eye className="w-4 h-4" />
@@ -179,21 +145,36 @@ export default function GradeDesignationSlabList() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
-                            onClick={() => {
-                                setSelectedRecord(row.original);
-                                setDialogOpen(true);
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                navigate(`/grade-designation/slab-salary/edit/${row.original.id}`, {
+                                    state: { slabConfig: row.original, mode: "edit" },
+                                });
                             }}
-                            title="Edit Master"
+                            title="Edit"
                         >
                             <Edit2 className="w-4 h-4" />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                confirmDelete(row.original.id);
+                            }}
+                            title="Delete"
+                        >
+                            <Trash2 className="w-4 h-4" />
                         </Button>
                     </div>
                 )
             }
         ],
-        [data, navigate]
+        [confirmDelete, navigate]
     );
 
+    // eslint-disable-next-line react-hooks/incompatible-library
     const table = useReactTable({
         data: filteredData,
         columns,
@@ -231,11 +212,8 @@ export default function GradeDesignationSlabList() {
                 </div>
                 <div className="flex flex-1 justify-end gap-2 ml-2">
                     <Button
-                        className="px-4 py-2 rounded-sm text-white text-sm font-medium"
-                        onClick={() => {
-                            setSelectedRecord(null);
-                            setDialogOpen(true);
-                        }}
+                        className="px-4 py-2 rounded-sm text-white text-sm font-medium bg-theme hover:bg-theme/90"
+                        onClick={() => navigate("/grade-designation/slab-salary/add")}
                     >
                         <Plus className="w-3.5 h-3.5 mr-2" />Add New Slab
                     </Button>
@@ -346,14 +324,6 @@ export default function GradeDesignationSlabList() {
                     isNextDisabled={!table.getCanNextPage()}
                 />
             </Card>
-
-            <GradeDesignationSlabDialog
-                open={dialogOpen}
-                onOpenChange={setDialogOpen}
-                initialData={selectedRecord}
-                onSubmit={handleDialogSubmit}
-            />
-
         </div>
     );
 }

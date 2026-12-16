@@ -208,11 +208,10 @@ export function PolicyDetailsDialog({ open, onOpenChange, policies, onSave }: Po
                                 variant="outline"
                                 size="icon"
                                 onClick={() => toggleEdit(row.original.id)}
-                                className={`h-8 w-8 rounded-lg border transition-all ${
-                                    isEditing
-                                        ? "border-green-200 bg-green-50 text-green-600 hover:bg-green-100 dark:border-green-900 dark:bg-green-950/30 dark:text-green-400"
-                                        : "text-yellow-600 hover:text-yellow-600"
-                                }`}
+                                className={`h-8 w-8 rounded-lg border transition-all ${isEditing
+                                    ? "border-green-200 bg-green-50 text-green-600 hover:bg-green-100 dark:border-green-900 dark:bg-green-950/30 dark:text-green-400"
+                                    : "text-yellow-600 hover:text-yellow-600"
+                                    }`}
                             >
                                 {isEditing ? <Check className="h-4 w-4" /> : <Pencil className="h-4 w-4" />}
                             </Button>

@@ -1,12 +1,12 @@
 import { useState, useMemo, useCallback } from "react";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Users } from "lucide-react";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/DataTable";
 
@@ -111,8 +111,14 @@ const initialNominees: Nominee[] = [
 
 // NomineesTab displays an editable nominee summary table, allowing HR users to
 // add, modify, and delete nominees for an employee with integrated form validation.
-export default function NomineesTab({ readOnly = false }: { readOnly?: boolean }) {
-  const [nominees, setNominees] = useState<Nominee[]>(initialNominees);
+export default function NomineesTab({
+  readOnly = false,
+  isAddMode = false,
+}: {
+  readOnly?: boolean;
+  isAddMode?: boolean;
+}) {
+  const [nominees, setNominees] = useState<Nominee[]>(() => (isAddMode ? [] : initialNominees));
 
   // Add a new empty row to the nominee table list
   const handleAddRow = () => {
@@ -167,7 +173,7 @@ export default function NomineesTab({ readOnly = false }: { readOnly?: boolean }
         id: "srNo",
         header: "Sr. No.",
         cell: ({ row }) => (
-          <div className="font-medium text-gray-500 text-center min-w-[45px]">
+          <div className="w-10 h-9 mx-auto flex items-center justify-center border border-gray-200 dark:border-zinc-800 rounded bg-[#FAF9FC] dark:bg-zinc-900 font-semibold text-gray-700 dark:text-gray-300 text-sm">
             {row.index + 1}
           </div>
         ),
@@ -429,11 +435,11 @@ export default function NomineesTab({ readOnly = false }: { readOnly?: boolean }
           <div className="flex items-center justify-center">
             <Button
               type="button"
-              variant="outline"
+              variant="ghost"
               size="icon"
               disabled={readOnly}
               onClick={() => handleDeleteRow(row.original.id)}
-              className="h-8 w-8 rounded-lg text-red-700 hover:text-red-700 transition-all disabled:opacity-40"
+              className="h-9 w-9 rounded-lg text-red-700 hover:text-red-700 transition-all cursor-pointer disabled:opacity-40"
             >
               <Trash2 className="h-4 w-4" />
             </Button>
@@ -459,37 +465,60 @@ export default function NomineesTab({ readOnly = false }: { readOnly?: boolean }
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Nominees Data Grid Card */}
-      <Card className="rounded-md border dark:border-gray-800 py-0 overflow-hidden">
-        <CardContent className="flex flex-col gap-4 px-0">
-          <div className={`border-b border-border ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
-            <DataTable
-              table={table}
-              isLoading={false}
-              isError={false}
-              columnCount={columns.length}
-              errorMessage="No Nominees Found"
-              className="w-full"
-            />
+      <Card className="p-4 gap-4 rounded-sm shadow-sm bg-white dark:bg-background border dark:border-gray-700 overflow-hidden">
+        {/* Title, Icon, and Add Button on top */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5">
+            <div className="p-1.5 bg-theme/10 rounded-lg">
+              <Users className="w-5 h-5 text-theme" />
+            </div>
+            <h2 className="text-base font-bold text-[#202C4B] dark:text-white">
+              Nominee Details
+            </h2>
           </div>
 
           {!readOnly && (
-            <div className="px-4">
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={handleAddRow}
-                className="w-full border-dashed border-theme-secondary/50 dark:border-theme-secondary/50 text-theme-secondary dark:text-theme-secondary"
-              >
-                <Plus className="h-4 w-4" />
-                Add New Nominee
-              </Button>
-            </div>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={handleAddRow}
+              className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-4 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
+            >
+              <Plus className="h-4 w-4 stroke-[3px]" />
+              Add New Nominee
+            </Button>
           )}
-        </CardContent>
+        </div>
+
+        {/* TanStack Table with DataTable styling wrapper */}
+        <div className={`border border-gray-200 dark:border-zinc-800 rounded-xl overflow-hidden bg-white dark:bg-zinc-950 ${readOnly ? "pointer-events-none select-none opacity-95" : ""}`}>
+          <DataTable
+            table={table}
+            isLoading={false}
+            isError={false}
+            columnCount={columns.length}
+            errorMessage="No Nominees Found"
+            className="w-full min-w-[1500px]"
+            emptyState={
+              <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
+                <p className="text-sm text-gray-500 dark:text-gray-400">No nominee records added yet.</p>
+                {!readOnly && (
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={handleAddRow}
+                    className="text-theme font-semibold mt-1 hover:text-theme/80"
+                  >
+                    Add your first nominee
+                  </Button>
+                )}
+              </div>
+            }
+          />
+        </div>
 
         {/* Card Footer matching the requested layout */}
-        <CardFooter className="flex flex-wrap gap-4 items-center justify-between border-t border-border">
+        <CardFooter className="flex flex-wrap gap-4 items-center justify-between border-t border-border px-0 pt-3">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-2">
               <span className="font-bold text-[#202C4B] dark:text-white">Total P.F %</span>

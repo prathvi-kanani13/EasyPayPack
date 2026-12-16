@@ -110,135 +110,179 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
     notifyEmployeeChange(formValues, nextDates);
   };
   const [isFamilyDialogOpen, setIsFamilyDialogOpen] = useState(false);
-  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>([
-    { id: "1", name: "Rajeshkumar Patel", dob: "12/06/1980", gender: "Male", relation: "Father", occupation: "Retired", workInBank: "No", edpNo: "-", fullname: "Rajeshkumar Patel" },
-    { id: "2", name: "Kantaben Patel", dob: "15/08/1982", gender: "Female", relation: "Mother", occupation: "House Wife", workInBank: "No", edpNo: "-", fullname: "Kantaben Patel" },
-  ]);
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(() =>
+    employee
+      ? [
+        { id: "1", name: "Rajeshkumar Patel", dob: "12/06/1980", gender: "Male", relation: "Father", occupation: "Retired", workInBank: "No", edpNo: "-", fullname: "Rajeshkumar Patel" },
+        { id: "2", name: "Kantaben Patel", dob: "15/08/1982", gender: "Female", relation: "Mother", occupation: "House Wife", workInBank: "No", edpNo: "-", fullname: "Kantaben Patel" },
+      ]
+      : []
+  );
   const [isTrainingDialogOpen, setIsTrainingDialogOpen] = useState(false);
-  const [trainingDetails, setTrainingDetails] = useState<TrainingDetail[]>([
-    {
-      id: "1",
-      trainingName: "Payroll Compliance & Taxation",
-      fromDate: "10-01-2025",
-      toDate: "12-01-2025",
-      place: "Head Office",
-      organizedBy: "HR Department",
-      location: "Ahmedabad",
-    },
-  ]);
+  const [trainingDetails, setTrainingDetails] = useState<TrainingDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          trainingName: "Payroll Compliance & Taxation",
+          fromDate: "10-01-2025",
+          toDate: "12-01-2025",
+          place: "Head Office",
+          organizedBy: "HR Department",
+          location: "Ahmedabad",
+        },
+      ]
+      : []
+  );
   const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
-  const [transferDetails, setTransferDetails] = useState<TransferDetail[]>([
-    {
-      id: "1",
-      fromDate: "01-04-2024",
-      toDate: "31-03-2025",
-      branch: "Head Office",
-      designation: "Senior Software Engineer",
-    },
-  ]);
+  const [transferDetails, setTransferDetails] = useState<TransferDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          fromDate: "01-04-2024",
+          toDate: "31-03-2025",
+          branch: "Head Office",
+          designation: "Senior Software Engineer",
+        },
+      ]
+      : []
+  );
   const [isKycDialogOpen, setIsKycDialogOpen] = useState(false);
-  const [kycDocuments, setKycDocuments] = useState<KYCDocument[]>([
-    {
-      id: "1",
-      docDate: "01-01-2025",
-      docType: "Aadhaar Card",
-      expDate: "",
-      documentNo: "1234-5678-9012",
-      fileName: "",
-      fileUrl: "",
-      status: "Verified",
-      reasonForChange: "-",
-      remarks: "Verified at onboarding",
-    },
-  ]);
+  const [kycDocuments, setKycDocuments] = useState<KYCDocument[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          docDate: "01-01-2025",
+          docType: "Aadhaar Card",
+          expDate: "",
+          documentNo: "1234-5678-9012",
+          fileName: "",
+          fileUrl: "",
+          status: "Verified",
+          reasonForChange: "-",
+          remarks: "Verified at onboarding",
+        },
+      ]
+      : []
+  );
   const [isExperienceDialogOpen, setIsExperienceDialogOpen] = useState(false);
-  const [experiences, setExperiences] = useState<ExperienceDetail[]>([
-    {
-      id: "1",
-      companyName: "Tech Solutions Pvt. Ltd.",
-      joiningDate: "01-06-2021",
-      leavingDate: "31-12-2023",
-      designationAtJoining: "Software Engineer",
-      yearsOfService: "2.6",
-      fileName: "",
-      fileUrl: "",
-    },
-  ]);
+  const [experiences, setExperiences] = useState<ExperienceDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          companyName: "Tech Solutions Pvt. Ltd.",
+          joiningDate: "01-06-2021",
+          leavingDate: "31-12-2023",
+          designationAtJoining: "Software Engineer",
+          yearsOfService: "2.6",
+          fileName: "",
+          fileUrl: "",
+        },
+      ]
+      : []
+  );
   const [isSuretyDialogOpen, setIsSuretyDialogOpen] = useState(false);
-  const [suretyDetails, setSuretyDetails] = useState<SuretyDetail[]>([
-    {
-      id: "1",
-      employee: "Rohan Mehta",
-      suretyDate: "15-02-2025",
-      installmentAmount: "5000",
-      remarks: "Verified surety record",
-    },
-  ]);
+  const [suretyDetails, setSuretyDetails] = useState<SuretyDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          employee: "Rohan Mehta",
+          suretyDate: "15-02-2025",
+          installmentAmount: "5000",
+          remarks: "Verified surety record",
+        },
+      ]
+      : []
+  );
   const [isTargetDialogOpen, setIsTargetDialogOpen] = useState(false);
-  const [targetDetails, setTargetDetails] = useState<TargetDetail[]>([
-    {
-      id: "1",
-      active: true,
-      fromDate: "01-04-2025",
-      toDate: "31-03-2026",
-      targetAmount: "0.04",
-      achievedAmount: "0.04",
-    },
-  ]);
+  const [targetDetails, setTargetDetails] = useState<TargetDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          active: true,
+          fromDate: "01-04-2025",
+          toDate: "31-03-2026",
+          targetAmount: "0.04",
+          achievedAmount: "0.04",
+        },
+      ]
+      : []
+  );
   const [isExamDialogOpen, setIsExamDialogOpen] = useState(false);
-  const [examDetails, setExamDetails] = useState<ExamDetail[]>([
-    {
-      id: "1",
-      examName: "B.Tech",
-      stream: "Computer Science",
-      passingYear: "2020",
-      universityBoard: "Gujarat Technological University",
-      location: "Ahmedabad",
-      examClass: "First Class",
-      achieved: "8.2 CGPA",
-      fileName: "",
-      fileUrl: "",
-    },
-  ]);
+  const [examDetails, setExamDetails] = useState<ExamDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          examName: "B.Tech",
+          stream: "Computer Science",
+          passingYear: "2020",
+          universityBoard: "Gujarat Technological University",
+          location: "Ahmedabad",
+          examClass: "First Class",
+          achieved: "8.2 CGPA",
+          fileName: "",
+          fileUrl: "",
+        },
+      ]
+      : []
+  );
   const [isPolicyDialogOpen, setIsPolicyDialogOpen] = useState(false);
-  const [policyDetails, setPolicyDetails] = useState<PolicyDetail[]>([
-    {
-      id: "1",
-      edilNo: "EDIL-1024",
-      edilPolicyNo: "EDLP-90871",
-      licNo: "LIC-445210",
-      licPolicyNo: "LICP-774120",
-      gratuityNo: "GRT-3091",
-      gratuityPolicyNo: "GRTP-55820",
-    },
-  ]);
+  const [policyDetails, setPolicyDetails] = useState<PolicyDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          edilNo: "EDIL-1024",
+          edilPolicyNo: "EDLP-90871",
+          licNo: "LIC-445210",
+          licPolicyNo: "LICP-774120",
+          gratuityNo: "GRT-3091",
+          gratuityPolicyNo: "GRTP-55820",
+        },
+      ]
+      : []
+  );
   const [isPromotionDialogOpen, setIsPromotionDialogOpen] = useState(false);
-  const [promotionDetails, setPromotionDetails] = useState<PromotionDetail[]>([
-    {
-      id: "1",
-      fromDate: "01-04-2024",
-      toDate: "31-03-2025",
-      branch: "Head Office",
-      designation: "Senior Software Engineer",
-      department: "Engineering",
-    },
-  ]);
+  const [promotionDetails, setPromotionDetails] = useState<PromotionDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          fromDate: "01-04-2024",
+          toDate: "31-03-2025",
+          branch: "Head Office",
+          designation: "Senior Software Engineer",
+          department: "Engineering",
+        },
+      ]
+      : []
+  );
   const [isAppreciationDialogOpen, setIsAppreciationDialogOpen] = useState(false);
-  const [appreciationDetails, setAppreciationDetails] = useState<AppreciationDetail[]>([
-    {
-      id: "1",
-      letterNo: "APP-2025-01",
-      letterDate: "15-03-2025",
-      remarks: "Outstanding project delivery",
-    },
-  ]);
+  const [appreciationDetails, setAppreciationDetails] = useState<AppreciationDetail[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          letterNo: "APP-2025-01",
+          letterDate: "15-03-2025",
+          remarks: "Outstanding project delivery",
+        },
+      ]
+      : []
+  );
   const [isMoreDetailDialogOpen, setIsMoreDetailDialogOpen] = useState(false);
-  const [moreDetail, setMoreDetail] = useState<MoreDetail>({
+  const [moreDetail, setMoreDetail] = useState<MoreDetail>(() => ({
     previousCompanyName: "",
     previousCompanyAdd: "",
     experienceFrom: "",
     expTo: "",
-    experienceInYear: "0.0",
+    experienceInYear: employee ? "0.0" : "",
     previousDesignation: "",
     dispensary: "",
     educationalQualification: "",
@@ -250,11 +294,11 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
     oldName: "",
     marriageDate: "",
     provisionalId: "",
-    transportAllAmount: "0.00",
+    transportAllAmount: employee ? "0.00" : "",
     hraAccommodation: false,
     promotionDate: "",
     authSignatoryCode: "",
-    sanctionedAuth1: "RITESH PRASAD",
+    sanctionedAuth1: employee ? "RITESH PRASAD" : "",
     appraisalLevel: "",
     sanctionedAuth2: "",
     referenceBy: "",
@@ -263,7 +307,7 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
     probationNoticeDays: "",
     probationPeriod: "",
     noticePeriod: "",
-  });
+  }));
   const [isOtherDetailDialogOpen, setIsOtherDetailDialogOpen] = useState(false);
   const [otherDetail, setOtherDetail] = useState<OtherDetail>({
     nextIncreDate: "",
@@ -272,16 +316,20 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
     ltcDate: "",
   });
   const [isAssetDialogOpen, setIsAssetDialogOpen] = useState(false);
-  const [assetEntries, setAssetEntries] = useState<AssetEntry[]>([
-    {
-      id: "1",
-      status: "In Use",
-      assetName: "Laptop - Dell Latitude",
-      issueDate: "10-01-2025",
-      receiveDate: "",
-      remarks: "Issued on joining",
-    },
-  ]);
+  const [assetEntries, setAssetEntries] = useState<AssetEntry[]>(() =>
+    employee
+      ? [
+        {
+          id: "1",
+          status: "In Use",
+          assetName: "Laptop - Dell Latitude",
+          issueDate: "10-01-2025",
+          receiveDate: "",
+          remarks: "Issued on joining",
+        },
+      ]
+      : []
+  );
 
   const additionalInfoPills = [
     { id: "family", label: "Family Details" },

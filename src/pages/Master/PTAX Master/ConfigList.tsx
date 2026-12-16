@@ -13,6 +13,7 @@ import { useAlert } from "@/context/AlertContext";
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
+import { type PTAXConfig, getStoredPTAXConfigs, saveStoredPTAXConfigs } from "./ptaxStore";
 
 type PTAXConfigRecord = {
     id: string;
@@ -23,66 +24,29 @@ type PTAXConfigRecord = {
     gender: string;
     slabs: string;
     status: string;
+    rawConfig: PTAXConfig;
 };
 
-const ptaxConfigData: PTAXConfigRecord[] = [
-    {
-        id: "1",
-        effectiveDate: "01-04-2026",
-        company: "EasyPay Pack Pvt Ltd",
-        branch: "Maharashtra Branch",
-        salaryHead: "Professional Tax",
-        gender: "All",
-        slabs: "3 Slabs",
-        status: "Active",
-    },
-    {
-        id: "2",
-        effectiveDate: "01-04-2026",
-        company: "EasyPay Pack Pvt Ltd",
-        branch: "Gujarat Branch",
-        salaryHead: "Professional Tax",
-        gender: "All",
-        slabs: "2 Slabs",
-        status: "Active",
-    },
-    {
-        id: "3",
-        effectiveDate: "01-04-2026",
-        company: "EasyPay Pack Pvt Ltd",
-        branch: "Karnataka Branch",
-        salaryHead: "Professional Tax",
-        gender: "All",
-        slabs: "2 Slabs",
-        status: "Active",
-    },
-    {
-        id: "4",
-        effectiveDate: "01-04-2025",
-        company: "EasyPay Pack Pvt Ltd",
-        branch: "Maharashtra Branch",
-        salaryHead: "Professional Tax",
-        gender: "Female",
-        slabs: "4 Slabs",
-        status: "Inactive",
-    },
-    {
-        id: "5",
-        effectiveDate: "01-06-2026",
-        company: "EasyPay Pack Pvt Ltd",
-        branch: "West Bengal Branch",
-        salaryHead: "Professional Tax",
-        gender: "All",
-        slabs: "3 Slabs",
-        status: "Active",
-    }
-];
+function toConfigRecord(config: PTAXConfig): PTAXConfigRecord {
+    return {
+        id: config.id,
+        effectiveDate: config.effectiveDate,
+        company: config.company,
+        branch: config.branch,
+        salaryHead: config.salaryHead,
+        gender: config.gender === "ALL" ? "All" : config.gender === "FEMALE" ? "Female" : config.gender === "MALE" ? "Male" : config.gender,
+        slabs: `${config.slabs.length} Slabs`,
+        status: config.active ? "Active" : "Inactive",
+        rawConfig: config,
+    };
+}
 
 export default function ConfigList() {
     const { showAlert } = useAlert();
     const navigate = useNavigate();
 
-    const [data, setData] = useState(ptaxConfigData);
+    const [configs, setConfigs] = useState<PTAXConfig[]>(() => getStoredPTAXConfigs());
+    const data = useMemo(() => configs.map(toConfigRecord), [configs]);
     const [statusFilter, setStatusFilter] = useState<string>("");
     const [branchFilter, setBranchFilter] = useState<string>("");
     const [salaryHeadFilter, setSalaryHeadFilter] = useState<string>("");
@@ -155,7 +119,11 @@ export default function ConfigList() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-slate-500 hover:text-theme hover:bg-slate-100 dark:hover:bg-slate-800 rounded-md cursor-pointer"
-                            onClick={() => navigate(`/ptax/view/${row.original.id}`)}
+                            onClick={() =>
+                                navigate(`/ptax/view/${row.original.id}`, {
+                                    state: { config: row.original.rawConfig, mode: "view" },
+                                })
+                            }
                             title="View Details"
                         >
                             <Eye className="w-4 h-4" />
@@ -164,7 +132,11 @@ export default function ConfigList() {
                             variant="ghost"
                             size="icon"
                             className="h-8 w-8 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
-                            onClick={() => navigate(`/ptax/edit/${row.original.id}`)}
+                            onClick={() =>
+                                navigate(`/ptax/edit/${row.original.id}`, {
+                                    state: { config: row.original.rawConfig, mode: "edit" },
+                                })
+                            }
                             title="Edit Configuration"
                         >
                             <Edit2 className="w-4 h-4" />
@@ -174,7 +146,11 @@ export default function ConfigList() {
                             size="icon"
                             className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
                             onClick={() => {
-                                setData(prev => prev.filter(item => item.id !== row.original.id));
+                                setConfigs((prev) => {
+                                    const next = prev.filter((item) => item.id !== row.original.id);
+                                    saveStoredPTAXConfigs(next);
+                                    return next;
+                                });
                                 showAlert({
                                     title: "Deleted",
                                     description: "PTAX Configuration deleted successfully.",

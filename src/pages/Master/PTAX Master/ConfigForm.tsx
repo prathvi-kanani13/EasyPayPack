@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/incompatible-library */
 /* eslint-disable react-hooks/rules-of-hooks */
-import { useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useMemo } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Formik, Form } from "formik";
 import * as Yup from "yup";
 import { useAlert } from "@/context/AlertContext";
@@ -14,119 +14,28 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import { getCoreRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import { Save, RotateCcw, Share2, Trash2, Plus, ArrowLeft, Copy } from "lucide-react";
+import { Save, Trash2, Plus, ArrowLeft, Copy } from "lucide-react";
+import {
+  type PTAXConfig,
+  type Slab,
+  findPTAXConfigById,
+  upsertStoredPTAXConfig,
+} from "./ptaxStore";
 
-// Slab details structure
-interface Slab {
-  lowerLimit: number | "";
-  upperLimit: number | "";
-  ptaxAmount: number | "";
-}
+const READONLY_CONTROL_CLASS =
+  "disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default disabled:select-none disabled:caret-transparent";
 
-// Configuration details structure
-interface PTAXConfig {
-  id?: string;
-  effectiveDate: string;
-  active: boolean;
-  formulaDescription: string;
-  company: string;
-  branch: string;
-  salaryHead: string;
-  gender: string;
-  slabs: Slab[];
-}
-
-// Mock database to populate initial values in edit mode
-const mockConfigs: PTAXConfig[] = [
-  {
-    id: "1",
-    effectiveDate: "01-04-2026",
-    active: true,
-    formulaDescription: "'Basic'+'DA'",
-    company: "EasyPay Pack Pvt Ltd",
-    branch: "Maharashtra Branch",
-    salaryHead: "Professional Tax",
-    gender: "ALL",
-    slabs: [
-      { lowerLimit: 1, upperLimit: 10000, ptaxAmount: 0 },
-      { lowerLimit: 10001, upperLimit: 15000, ptaxAmount: 175 },
-      { lowerLimit: 15001, upperLimit: 99999999, ptaxAmount: 200 }
-    ]
-  },
-  {
-    id: "2",
-    effectiveDate: "01-04-2026",
-    active: true,
-    formulaDescription: "'Basic'+'DA'",
-    company: "EasyPay Pack Pvt Ltd",
-    branch: "Gujarat Branch",
-    salaryHead: "Professional Tax",
-    gender: "ALL",
-    slabs: [
-      { lowerLimit: 1, upperLimit: 12000, ptaxAmount: 0 },
-      { lowerLimit: 12001, upperLimit: 99999999, ptaxAmount: 200 }
-    ]
-  },
-  {
-    id: "3",
-    effectiveDate: "01-04-2026",
-    active: true,
-    formulaDescription: "'Basic'+'DA'",
-    company: "EasyPay Pack Pvt Ltd",
-    branch: "Karnataka Branch",
-    salaryHead: "Professional Tax",
-    gender: "ALL",
-    slabs: [
-      { lowerLimit: 1, upperLimit: 15000, ptaxAmount: 0 },
-      { lowerLimit: 15001, upperLimit: 99999999, ptaxAmount: 200 }
-    ]
-  },
-  {
-    id: "4",
-    effectiveDate: "01-04-2025",
-    active: false,
-    formulaDescription: "'Basic'",
-    company: "EasyPay Pack Pvt Ltd",
-    branch: "Maharashtra Branch",
-    salaryHead: "Professional Tax",
-    gender: "FEMALE",
-    slabs: [
-      { lowerLimit: 1, upperLimit: 10000, ptaxAmount: 0 },
-      { lowerLimit: 10001, upperLimit: 15000, ptaxAmount: 150 },
-      { lowerLimit: 15001, upperLimit: 99999999, ptaxAmount: 200 }
-    ]
-  },
-  {
-    id: "5",
-    effectiveDate: "01-06-2026",
-    active: true,
-    formulaDescription: "'Basic'+'DA'+'HRA'",
-    company: "EasyPay Pack Pvt Ltd",
-    branch: "West Bengal Branch",
-    salaryHead: "Professional Tax",
-    gender: "ALL",
-    slabs: [
-      { lowerLimit: 1, upperLimit: 10000, ptaxAmount: 0 },
-      { lowerLimit: 10001, upperLimit: 12500, ptaxAmount: 90 },
-      { lowerLimit: 12501, upperLimit: 15000, ptaxAmount: 110 },
-      { lowerLimit: 15001, upperLimit: 99999999, ptaxAmount: 200 }
-    ]
-  }
-];
-
-// Default initial values matching the reference screenshot
+// Default initial values for Add mode
 const defaultInitialValues: PTAXConfig = {
-  effectiveDate: "01-01-2026",
+  id: "",
+  effectiveDate: "",
   active: true,
-  formulaDescription: "'Basic'+'DA'",
-  company: "THE GANDHIDHAM MERCANTILE CO. OP.",
-  branch: "Ahmedabad",
-  salaryHead: "PTAX",
-  gender: "ALL",
-  slabs: [
-    { lowerLimit: 1, upperLimit: 12000, ptaxAmount: 0 },
-    { lowerLimit: 12001, upperLimit: 99999999, ptaxAmount: 200 }
-  ]
+  formulaDescription: "",
+  company: "",
+  branch: "",
+  salaryHead: "",
+  gender: "",
+  slabs: [{ lowerLimit: "", upperLimit: "", ptaxAmount: "" }]
 };
 
 // Dropdown options
@@ -186,22 +95,33 @@ const PTAXConfigSchema = Yup.object().shape({
 
 export default function ConfigForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams<{ id: string }>();
   const { showAlert } = useAlert();
-  const [submitAction, setSubmitAction] = useState<"save" | "replicate">("save");
 
-  // Determine initial values based on Add or Edit mode
+  const routeState = (location.state as { config?: PTAXConfig; mode?: "view" | "edit" } | null) || null;
+  const isViewMode = location.pathname.startsWith("/ptax/view") || routeState?.mode === "view";
+  const isEditMode = !isViewMode && (Boolean(id) || location.pathname.startsWith("/ptax/edit") || routeState?.mode === "edit");
+
+  const pageTitle = isViewMode
+    ? "View PTAX Configuration"
+    : isEditMode
+      ? "Edit PTAX Configuration"
+      : "Add PTAX Configuration";
+
+  // Determine initial values based on Add, View, or Edit mode
   const initialValues = useMemo(() => {
+    if (routeState?.config) return routeState.config;
     if (id) {
-      const found = mockConfigs.find((c) => c.id === id);
+      const found = findPTAXConfigById(id);
       if (found) return found;
     }
     return defaultInitialValues;
-  }, [id]);
+  }, [id, routeState]);
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header section with Breadcrumbs & Action Buttons */}
+      {/* Header section with Action Buttons */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div
           className="flex items-center gap-3 cursor-pointer"
@@ -210,31 +130,44 @@ export default function ConfigForm() {
           <ArrowLeft className="w-6 h-6 text-[#202C4B] dark:text-white mt-0.5" />
           <div className="flex flex-col">
             <h1 className="text-xl md:text-2xl font-bold text-[#202C4B] dark:text-white leading-tight">
-              {id ? "Edit PTAX Configuration" : "Add PTAX Configuration"}
+              {pageTitle}
             </h1>
           </div>
         </div>
 
         {/* Top Action buttons */}
         <div className="flex flex-1 justify-end items-center gap-2 ml-2">
-          <Button
-            variant="outline"
-            type="button"
-            onClick={() => navigate("/ptax/master")}
-            className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-          >
-            Cancel
-          </Button>
-          <Button
-            type="button"
-            onClick={() => {
-              const formEl = document.querySelector("form");
-              if (formEl) formEl.requestSubmit();
-            }}
-            className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
-          >
-            <Save className="w-4 h-4 mr-1" /> Save
-          </Button>
+          {isViewMode ? (
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() => navigate("/ptax/master")}
+              className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+            >
+              Back
+            </Button>
+          ) : (
+            <>
+              <Button
+                variant="outline"
+                type="button"
+                onClick={() => navigate("/ptax/master")}
+                className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                onClick={() => {
+                  const formEl = document.querySelector("form");
+                  if (formEl) formEl.requestSubmit();
+                }}
+                className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
+              >
+                <Save className="w-4 h-4 mr-1" /> {isEditMode ? "Update" : "Save"}
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -243,28 +176,26 @@ export default function ConfigForm() {
         validationSchema={PTAXConfigSchema}
         enableReinitialize
         onSubmit={(values, { setSubmitting }) => {
-          if (submitAction === "replicate") {
-            console.log("Saving and replicating configuration:", values);
-            // TODO: Call API to save and replicate configuration details
-            showAlert({
-              title: "Configuration Saved & Replicated",
-              description: "The PTAX configuration has been saved and replicated successfully.",
-              variant: "success"
-            });
-          } else {
-            console.log("Saving configuration:", values);
-            // TODO: Call API to save configuration details
-            showAlert({
-              title: id ? "Configuration Updated" : "Configuration Saved",
-              description: `The PTAX configuration has been ${id ? "updated" : "saved"} successfully.`,
-              variant: "success"
-            });
+          if (isViewMode) {
+            setSubmitting(false);
+            return;
           }
+          const savedRecord: PTAXConfig = {
+            ...values,
+            id: values.id || id || `ptax-${Date.now()}`,
+          };
+          upsertStoredPTAXConfig(savedRecord);
+
+          showAlert({
+            title: isEditMode ? "Configuration Updated" : "Configuration Saved",
+            description: `The PTAX configuration has been ${isEditMode ? "updated" : "saved"} successfully.`,
+            variant: "success"
+          });
           navigate("/ptax/master");
           setSubmitting(false);
         }}
       >
-        {({ values, errors, touched, setFieldValue, handleChange, handleBlur, resetForm, handleSubmit }) => {
+        {({ values, errors, touched, setFieldValue, handleChange, handleBlur }) => {
           // Define slab columns to render inside DataTable
           const columns = useMemo<ColumnDef<Slab>[]>(() => [
             {
@@ -279,23 +210,25 @@ export default function ConfigForm() {
               header: () => <span>Lower Limit <span className="text-red-500">*</span></span>,
               cell: (info) => {
                 const idx = info.row.index;
-                const slabErrors = errors.slabs?.[idx] as Yup.ValidationError | undefined;
+                const slabErrors = errors.slabs?.[idx] as Partial<Record<keyof Slab, string>> | undefined;
                 const slabTouched = touched.slabs?.[idx];
                 return (
                   <div className="flex flex-col">
                     <Input
                       type="number"
                       name={`slabs.${idx}.lowerLimit`}
+                      placeholder="0"
                       value={values.slabs[idx]?.lowerLimit ?? ""}
                       onChange={(e) => {
                         const val = e.target.value === "" ? "" : Number(e.target.value);
                         setFieldValue(`slabs.${idx}.lowerLimit`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
+                      disabled={isViewMode}
+                      className={`h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}
                     />
-                    {slabTouched?.lowerLimit && slabErrors && (slabErrors as any).lowerLimit && (
-                      <span className="text-xs text-red-500 mt-1">{(slabErrors as any).lowerLimit}</span>
+                    {slabTouched?.lowerLimit && slabErrors?.lowerLimit && (
+                      <span className="text-xs text-red-500 mt-1">{slabErrors.lowerLimit}</span>
                     )}
                   </div>
                 );
@@ -306,23 +239,25 @@ export default function ConfigForm() {
               header: () => <span>Upper Limit <span className="text-red-500">*</span></span>,
               cell: (info) => {
                 const idx = info.row.index;
-                const slabErrors = errors.slabs?.[idx] as Yup.ValidationError | undefined;
+                const slabErrors = errors.slabs?.[idx] as Partial<Record<keyof Slab, string>> | undefined;
                 const slabTouched = touched.slabs?.[idx];
                 return (
                   <div className="flex flex-col">
                     <Input
                       type="number"
                       name={`slabs.${idx}.upperLimit`}
+                      placeholder="0"
                       value={values.slabs[idx]?.upperLimit ?? ""}
                       onChange={(e) => {
                         const val = e.target.value === "" ? "" : Number(e.target.value);
                         setFieldValue(`slabs.${idx}.upperLimit`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
+                      disabled={isViewMode}
+                      className={`h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}
                     />
-                    {slabTouched?.upperLimit && slabErrors && (slabErrors as any).upperLimit && (
-                      <span className="text-xs text-red-500 mt-1">{(slabErrors as any).upperLimit}</span>
+                    {slabTouched?.upperLimit && slabErrors?.upperLimit && (
+                      <span className="text-xs text-red-500 mt-1">{slabErrors.upperLimit}</span>
                     )}
                   </div>
                 );
@@ -333,7 +268,7 @@ export default function ConfigForm() {
               header: () => <span>PTAX Amount <span className="text-red-500">*</span></span>,
               cell: (info) => {
                 const idx = info.row.index;
-                const slabErrors = errors.slabs?.[idx] as Yup.ValidationError | undefined;
+                const slabErrors = errors.slabs?.[idx] as Partial<Record<keyof Slab, string>> | undefined;
                 const slabTouched = touched.slabs?.[idx];
                 return (
                   <div className="flex flex-col">
@@ -341,16 +276,18 @@ export default function ConfigForm() {
                       type="number"
                       step="0.01"
                       name={`slabs.${idx}.ptaxAmount`}
+                      placeholder="0.00"
                       value={values.slabs[idx]?.ptaxAmount ?? ""}
                       onChange={(e) => {
                         const val = e.target.value === "" ? "" : Number(e.target.value);
                         setFieldValue(`slabs.${idx}.ptaxAmount`, val);
                       }}
                       onBlur={handleBlur}
-                      className="h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
+                      disabled={isViewMode}
+                      className={`h-9 text-right w-full min-w-30 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}
                     />
-                    {slabTouched?.ptaxAmount && slabErrors && (slabErrors as any).ptaxAmount && (
-                      <span className="text-xs text-red-500 mt-1">{(slabErrors as any).ptaxAmount}</span>
+                    {slabTouched?.ptaxAmount && slabErrors?.ptaxAmount && (
+                      <span className="text-xs text-red-500 mt-1">{slabErrors.ptaxAmount}</span>
                     )}
                   </div>
                 );
@@ -364,7 +301,8 @@ export default function ConfigForm() {
                   type="button"
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer"
+                  disabled={isViewMode}
+                  className="h-8 w-8 text-red-700 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-md cursor-pointer disabled:opacity-40"
                   onClick={() => {
                     const updated = values.slabs.filter((_, i) => i !== info.row.index);
                     setFieldValue("slabs", updated);
@@ -403,7 +341,8 @@ export default function ConfigForm() {
                       <DatePickerInput
                         value={values.effectiveDate}
                         onChange={(date) => setFieldValue("effectiveDate", date)}
-                        className="w-full"
+                        disabled={isViewMode}
+                        className={`w-full ${READONLY_CONTROL_CLASS}`}
                       />
                       {touched.effectiveDate && errors.effectiveDate && (
                         <span className="text-xs text-red-500">{errors.effectiveDate}</span>
@@ -420,6 +359,7 @@ export default function ConfigForm() {
                           id="active"
                           checked={values.active}
                           onCheckedChange={(checked) => setFieldValue("active", checked)}
+                          disabled={isViewMode}
                         />
                       </div>
                     </div>
@@ -436,24 +376,27 @@ export default function ConfigForm() {
                           value={values.formulaDescription}
                           onChange={handleChange}
                           onBlur={handleBlur}
+                          disabled={isViewMode}
                           placeholder="e.g. 'Basic'+'DA'"
-                          className="flex-1 h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white"
+                          className={`flex-1 h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}
                         />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                          onClick={() => {
-                            showAlert({
-                              title: "Formula Builder Helper",
-                              description: "Select salary heads to insert into the formula description.",
-                              variant: "info"
-                            });
-                          }}
-                        >
-                          ...
-                        </Button>
+                        {!isViewMode && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                            onClick={() => {
+                              showAlert({
+                                title: "Formula Builder Helper",
+                                description: "Select salary heads to insert into the formula description.",
+                                variant: "info"
+                              });
+                            }}
+                          >
+                            ...
+                          </Button>
+                        )}
                       </div>
                       {touched.formulaDescription && errors.formulaDescription && (
                         <span className="text-xs text-red-500">{errors.formulaDescription}</span>
@@ -468,8 +411,9 @@ export default function ConfigForm() {
                       <Select
                         value={values.company}
                         onValueChange={(val) => setFieldValue("company", val)}
+                        disabled={isViewMode}
                       >
-                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                        <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder="Select Company" />
                         </SelectTrigger>
                         <SelectContent>
@@ -494,8 +438,9 @@ export default function ConfigForm() {
                         <Select
                           value={values.branch}
                           onValueChange={(val) => setFieldValue("branch", val)}
+                          disabled={isViewMode}
                         >
-                          <SelectTrigger className="h-10 flex-1 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                          <SelectTrigger className={`h-10 flex-1 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                             <SelectValue placeholder="Select Branch" />
                           </SelectTrigger>
                           <SelectContent>
@@ -506,22 +451,24 @@ export default function ConfigForm() {
                             ))}
                           </SelectContent>
                         </Select>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          title="Replicate Branch"
-                          className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                          onClick={() => {
-                            showAlert({
-                              title: "Replicate branch settings",
-                              description: "Replicate this configuration setup for other branches.",
-                              variant: "info"
-                            });
-                          }}
-                        >
-                          <Copy size={16} />
-                        </Button>
+                        {!isViewMode && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            title="Replicate Branch"
+                            className="h-10 w-10 shrink-0 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
+                            onClick={() => {
+                              showAlert({
+                                title: "Replicate branch settings",
+                                description: "Replicate this configuration setup for other branches.",
+                                variant: "info"
+                              });
+                            }}
+                          >
+                            <Copy size={16} />
+                          </Button>
+                        )}
                       </div>
                       {touched.branch && errors.branch && (
                         <span className="text-xs text-red-500">{errors.branch}</span>
@@ -536,8 +483,9 @@ export default function ConfigForm() {
                       <Select
                         value={values.salaryHead}
                         onValueChange={(val) => setFieldValue("salaryHead", val)}
+                        disabled={isViewMode}
                       >
-                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                        <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder="Select Salary Head" />
                         </SelectTrigger>
                         <SelectContent>
@@ -561,8 +509,9 @@ export default function ConfigForm() {
                       <Select
                         value={values.gender}
                         onValueChange={(val) => setFieldValue("gender", val)}
+                        disabled={isViewMode}
                       >
-                        <SelectTrigger className="h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                        <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder="Select Gender" />
                         </SelectTrigger>
                         <SelectContent>
@@ -588,22 +537,23 @@ export default function ConfigForm() {
                     <h3 className="text-sm font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">
                       2. PTAX Slab Details
                     </h3>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        const lastSlab = values.slabs[values.slabs.length - 1];
-                        const nextLower = lastSlab ? (Number(lastSlab.upperLimit) || 0) + 1 : 1;
-                        setFieldValue("slabs", [
-                          ...values.slabs,
-                          { lowerLimit: nextLower, upperLimit: "", ptaxAmount: "" }
-                        ]);
-                      }}
-                      className="gap-1.5 h-9 text-xs font-semibold border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-                    >
-                      <Plus size={15} /> Add Slab
-                    </Button>
+                    {!isViewMode && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          const lastSlab = values.slabs[values.slabs.length - 1];
+                          const nextLower = lastSlab ? (Number(lastSlab.upperLimit) || 0) + 1 : 1;
+                          setFieldValue("slabs", [
+                            ...values.slabs,
+                            { lowerLimit: nextLower, upperLimit: "", ptaxAmount: "" }
+                          ]);
+                        }}
+                        className="border-theme text-theme hover:bg-theme/5 hover:text-theme rounded-xl px-4 py-2 h-10 font-semibold flex items-center gap-2 cursor-pointer transition-all"
+                      >
+                        <Plus className="h-4 w-4 stroke-[3px]" /> Add Slab
+                      </Button>
+                    )}
                   </div>
 
                   <div className="border dark:border-slate-800 rounded-sm overflow-hidden">
@@ -621,49 +571,6 @@ export default function ConfigForm() {
                   )}
                 </CardContent>
               </Card>
-
-              {/* Footer Form Action Buttons */}
-              <div className="flex flex-wrap justify-between items-center gap-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="submit"
-                    onClick={() => setSubmitAction("save")}
-                    className="gap-2 px-5 h-10 bg-theme hover:bg-theme/90 font-medium text-white shadow-xs"
-                  >
-                    <Save size={16} /> Save
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => resetForm()}
-                    className="gap-2 px-5 h-10 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                  >
-                    <RotateCcw size={16} /> Reset
-                  </Button>
-                </div>
-
-                <div className="flex items-center gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setSubmitAction("replicate");
-                      handleSubmit();
-                    }}
-                    className="gap-2 px-5 h-10 text-blue-700 dark:text-blue-400 border-blue-200 dark:border-blue-800 hover:bg-blue-50 dark:hover:bg-blue-950/20"
-                  >
-                    <Share2 size={16} /> Save & Replicate
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => navigate("/ptax/master")}
-                    className="px-5 h-10 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                  >
-                    Cancel
-                  </Button>
-                </div>
-              </div>
             </Form>
           );
         }}
