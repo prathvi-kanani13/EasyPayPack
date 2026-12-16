@@ -1,12 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Trophy, Briefcase, ListOrdered, Search, Download, Upload, Plus, Edit2, X, LayoutGrid, List, ArrowLeft } from "lucide-react";
+import { Trophy, Briefcase, ListOrdered, Search, Download, Upload, Plus, Edit2, X, ArrowLeft } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { useAlert } from "@/context/AlertContext";
 import GradeDesignationDialog from "./GradeDesignationDialog";
 import { ImportDialog } from "@/components/ImportDialog";
@@ -61,7 +59,6 @@ export default function GradeDesignationMaster() {
     const [data, setData] = useState<MasterRecord[]>(completeMockData);
     const [activeTab, setActiveTab] = useState<"All" | "Grade" | "Designation">("All");
     const [search, setSearch] = useState("");
-    const [viewMode, setViewMode] = useState<"list" | "grid">("list");
     const [pageIndex, setPageIndex] = useState(0);
     const [pageSize, setPageSize] = useState(5);
 
@@ -123,33 +120,6 @@ export default function GradeDesignationMaster() {
     const handleTabChange = (tab: "All" | "Grade" | "Designation") => {
         setActiveTab(tab);
         setPageIndex(0);
-    };
-
-    // Inline Handlers for quick updates
-    const handleActiveToggle = (id: string, checked: boolean) => {
-        setData((prev) =>
-            prev.map((item) => (item.id === id ? { ...item, active: checked } : item))
-        );
-        // showAlert({
-        //     title: "Updated",
-        //     description: "Status changed successfully.",
-        //     variant: "success",
-        // });
-    };
-
-    const handleCheckboxChange = (id: string, field: "exempted" | "addInDaily", checked: boolean) => {
-        setData((prev) =>
-            prev.map((item) => (item.id === id ? { ...item, [field]: checked } : item))
-        );
-    };
-
-    const handleSortOrderChange = (id: string, value: string) => {
-        const num = parseInt(value, 10);
-        if (!isNaN(num)) {
-            setData((prev) =>
-                prev.map((item) => (item.id === id ? { ...item, sortOrder: num } : item))
-            );
-        }
     };
 
     // Open Dialog for Add
@@ -479,48 +449,6 @@ export default function GradeDesignationMaster() {
                     </Tabs>
 
                     <div className="flex flex-wrap items-center gap-3 md:flex-1 md:justify-end">
-                        {/* Row Per Page Selector */}
-                        <div className="flex items-center gap-2 mr-2">
-                            <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">Row Per Page</div>
-                            <Select
-                                value={pageSize.toString()}
-                                onValueChange={(val) => {
-                                    setPageSize(Number(val));
-                                    setPageIndex(0);
-                                }}
-                            >
-                                <SelectTrigger className="w-20 h-9 border-slate-200 dark:border-gray-700 bg-transparent">
-                                    <SelectValue placeholder={pageSize.toString()} />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="5" className="cursor-pointer">5</SelectItem>
-                                    <SelectItem value="10" className="cursor-pointer">10</SelectItem>
-                                    <SelectItem value="20" className="cursor-pointer">20</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        {/* Grid/List toggles */}
-                        <div className="flex items-center border border-slate-200 dark:border-gray-700 rounded-lg p-0.5 bg-slate-50 dark:bg-gray-800">
-                            <Button
-                                size="icon-sm"
-                                variant={viewMode === "grid" ? "default" : "ghost"}
-                                onClick={() => setViewMode("grid")}
-                                className={`h-7 w-7 p-0 rounded-md ${viewMode === "grid" ? "bg-theme text-white" : "text-slate-500"
-                                    }`}
-                            >
-                                <LayoutGrid className="w-3.5 h-3.5" />
-                            </Button>
-                            <Button
-                                size="icon-sm"
-                                variant={viewMode === "list" ? "default" : "ghost"}
-                                onClick={() => setViewMode("list")}
-                                className={`h-7 w-7 p-0 rounded-md ${viewMode === "list" ? "bg-theme text-white" : "text-slate-500"
-                                    }`}
-                            >
-                                <List className="w-3.5 h-3.5" />
-                            </Button>
-                        </div>
 
                         {/* Search Input */}
                         <div className="relative w-full max-w-[280px]">
@@ -546,112 +474,39 @@ export default function GradeDesignationMaster() {
                                 </button>
                             )}
                         </div>
+
+                        {/* Row Per Page Selector */}
+                        <div className="flex items-center gap-2 mr-2">
+                            <div className="text-sm text-gray-600 dark:text-gray-400 whitespace-nowrap">Row Per Page</div>
+                            <Select
+                                value={pageSize.toString()}
+                                onValueChange={(val) => {
+                                    setPageSize(Number(val));
+                                    setPageIndex(0);
+                                }}
+                            >
+                                <SelectTrigger className="w-20 h-9 border-slate-200 dark:border-gray-700 bg-transparent">
+                                    <SelectValue placeholder={pageSize.toString()} />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="5" className="cursor-pointer">5</SelectItem>
+                                    <SelectItem value="10" className="cursor-pointer">10</SelectItem>
+                                    <SelectItem value="20" className="cursor-pointer">20</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
-                {/* 4. Interactive Data Table (Grid or List View) */}
-                {viewMode === "grid" ? (
-                    // Grid View UI
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 min-h-[300px]">
-                        {paginatedData.length === 0 ? (
-                            <div className="col-span-full py-20 text-center text-slate-500 dark:text-slate-400">
-                                No matching records found.
-                            </div>
-                        ) : (
-                            paginatedData.map((item) => (
-                                <Card
-                                    key={item.id}
-                                    className={`p-4 border dark:border-gray-700 rounded-xl shadow-xs flex flex-col justify-between gap-3 bg-white dark:bg-background relative ${item.type === "Grade" ? "border-l-4 border-l-purple-500 dark:border-l-purple-400" : "border-l-4 border-l-blue-500 dark:border-l-blue-400"
-                                        }`}
-                                >
-                                    <div className="flex items-start justify-between">
-                                        <div>
-                                            <Badge
-                                                className={`text-[10px] px-2 py-0.5 font-bold ${item.type === "Grade"
-                                                    ? "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-400"
-                                                    : "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-400"
-                                                    }`}
-                                            >
-                                                {item.type}
-                                            </Badge>
-                                            <h4 className="text-sm font-bold text-slate-800 dark:text-white mt-2 flex items-center gap-1.5">
-                                                {item.code}
-                                                <span className="text-xs font-normal text-slate-400">({item.shortName})</span>
-                                            </h4>
-                                            <p className="text-xs text-slate-500 mt-1 line-clamp-2">{item.description}</p>
-                                        </div>
-
-                                        <div className="flex items-center gap-1">
-                                            <Button
-                                                size="icon-sm"
-                                                variant="ghost"
-                                                onClick={() => handleEdit(item)}
-                                                className="h-7 w-7 text-yellow-600 hover:text-yellow-600 hover:bg-yellow-50 dark:hover:bg-yellow-950/20 rounded-md cursor-pointer"
-                                                title="Edit"
-                                            >
-                                                <Edit2 className="w-3.5 h-3.5" />
-                                            </Button>
-                                        </div>
-                                    </div>
-
-                                    <div className="grid grid-cols-2 gap-2 border-t border-slate-100 dark:border-gray-700 pt-3 text-[11px]">
-                                        <div className="flex items-center justify-between pr-2 border-r border-slate-100 dark:border-gray-700">
-                                            <span className="text-slate-400">Sort Order</span>
-                                            <input
-                                                type="number"
-                                                value={item.sortOrder}
-                                                onChange={(e) => handleSortOrderChange(item.id, e.target.value)}
-                                                className="w-10 text-center py-0.5 rounded border border-slate-200 dark:border-gray-700 bg-transparent text-[11px] font-medium"
-                                            />
-                                        </div>
-
-                                        <div className="flex items-center justify-between pl-2">
-                                            <span className="text-slate-400">Active</span>
-                                            <Switch
-                                                size="sm"
-                                                checked={item.active}
-                                                onCheckedChange={(checked) => handleActiveToggle(item.id, checked)}
-                                                className="scale-90 data-checked:bg-emerald-500"
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="flex items-center justify-between bg-slate-50 dark:bg-gray-800/40 p-2 rounded-lg text-[10px] mt-1">
-                                        <div className="flex items-center gap-1.5">
-                                            <Checkbox
-                                                id={`ex-grid-${item.id}`}
-                                                checked={item.exempted}
-                                                onCheckedChange={(checked) => handleCheckboxChange(item.id, "exempted", !!checked)}
-                                                className="scale-90"
-                                            />
-                                            <label htmlFor={`ex-grid-${item.id}`} className="text-slate-500 font-medium cursor-pointer">Exempted</label>
-                                        </div>
-
-                                        <div className="flex items-center gap-1.5">
-                                            <Checkbox
-                                                id={`daily-grid-${item.id}`}
-                                                checked={item.addInDaily}
-                                                onCheckedChange={(checked) => handleCheckboxChange(item.id, "addInDaily", !!checked)}
-                                                className="scale-90"
-                                            />
-                                            <label htmlFor={`daily-grid-${item.id}`} className="text-slate-500 font-medium cursor-pointer">Add in Daily</label>
-                                        </div>
-                                    </div>
-                                </Card>
-                            ))
-                        )}
-                    </div>
-                ) : (
-                    // List/Table View UI Using Reusable DataTable
-                    <DataTable
-                        table={tableInstance}
-                        isLoading={false}
-                        isError={false}
-                        columnCount={columns.length}
-                        errorMessage="No matching records found."
-                        className="dark:bg-background"
-                    />
-                )}
+                {/* 4. Interactive Data Table */}
+                <DataTable
+                    table={tableInstance}
+                    isLoading={false}
+                    isError={false}
+                    columnCount={columns.length}
+                    errorMessage="No matching records found."
+                    className="dark:bg-background"
+                />
 
                 <Pagination
                     pageIndex={pageIndex}
