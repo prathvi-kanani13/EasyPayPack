@@ -9,6 +9,8 @@ const CommonRoutes: Record<string, string> = {
     "Create Salary Head": "/salary-head/add",
     "PTAX Master": "/ptax/master",
     "Add PTAX Configuration": "/ptax/add",
+    "PF Master": "/pf/master",
+    "Add PF Configuration": "/pf/add",
     "Letter Management": "/letter-management",
     "Generate Letter": "/letter/generate",
     "Letter Editor": "/letter/editor",

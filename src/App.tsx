@@ -25,6 +25,8 @@ import SalaryHeadMaster from "./pages/Master/SalaryHeadMaster/SalaryHeadMaster";
 import SalaryHead from "./pages/Master/SalaryHeadMaster/SalaryHead";
 import ConfigList from "./pages/Master/PTAX Master/ConfigList";
 import ConfigForm from "./pages/Master/PTAX Master/ConfigForm";
+import PFConfigList from "./pages/Master/PF Master/PFConfigList";
+import PFConfigForm from "./pages/Master/PF Master/PFConfigForm";
 
 function ThemeController() {
   const location = useLocation()
@@ -139,6 +141,13 @@ function App() {
             <Route path="add" element={<ConfigForm />} />
             <Route path="edit/:id" element={<ConfigForm />} />
             <Route path="view/:id" element={<ConfigForm />} />
+          </Route>
+
+          <Route path="/pf">
+            <Route path="master" element={<PFConfigList />} />
+            <Route path="add" element={<PFConfigForm />} />
+            <Route path="edit/:id" element={<PFConfigForm />} />
+            <Route path="view/:id" element={<PFConfigForm />} />
           </Route>
         </Route>
 

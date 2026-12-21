@@ -64,4 +64,10 @@ export const routes: RouteItem[] = [
   { route: "/ptax/add", category: 'master', code: 'PTA001', name: 'Add PTAX Configuration' },
   { route: "/ptax/edit/:id", category: 'master', code: 'PTE001', name: 'Edit PTAX Configuration' },
   { route: "/ptax/view/:id", category: 'master', code: 'PTV001', name: 'View PTAX Configuration' },
+
+  // PF Routes
+  { route: "/pf/master", category: 'master', code: 'PFM001', name: 'PF Master' },
+  { route: "/pf/add", category: 'master', code: 'PFA001', name: 'Add PF Configuration' },
+  { route: "/pf/edit/:id", category: 'master', code: 'PFE001', name: 'Edit PF Configuration' },
+  { route: "/pf/view/:id", category: 'master', code: 'PFV001', name: 'View PF Configuration' },
 ];
