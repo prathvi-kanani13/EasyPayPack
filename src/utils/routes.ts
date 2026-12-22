@@ -70,4 +70,10 @@ export const routes: RouteItem[] = [
   { route: "/pf/add", category: 'master', code: 'PFA001', name: 'Add PF Configuration' },
   { route: "/pf/edit/:id", category: 'master', code: 'PFE001', name: 'Edit PF Configuration' },
   { route: "/pf/view/:id", category: 'master', code: 'PFV001', name: 'View PF Configuration' },
+
+  // DA Routes
+  { route: "/da/master", category: 'master', code: 'DAM001', name: 'DA Master' },
+  { route: "/da/add", category: 'master', code: 'DAA001', name: 'Add DA Configuration' },
+  { route: "/da/edit/:id", category: 'master', code: 'DAE001', name: 'Edit DA Configuration' },
+  { route: "/da/view/:id", category: 'master', code: 'DAV001', name: 'View DA Configuration' },
 ];

@@ -11,6 +11,8 @@ const CommonRoutes: Record<string, string> = {
     "Add PTAX Configuration": "/ptax/add",
     "PF Master": "/pf/master",
     "Add PF Configuration": "/pf/add",
+    "DA Master": "/da/master",
+    "Add DA Configuration": "/da/add",
     "Letter Management": "/letter-management",
     "Generate Letter": "/letter/generate",
     "Letter Editor": "/letter/editor",

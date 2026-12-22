@@ -27,6 +27,8 @@ import ConfigList from "./pages/Master/PTAX Master/ConfigList";
 import ConfigForm from "./pages/Master/PTAX Master/ConfigForm";
 import PFConfigList from "./pages/Master/PF Master/PFConfigList";
 import PFConfigForm from "./pages/Master/PF Master/PFConfigForm";
+import DAConfigList from "./pages/Master/DA Master/DAConfigList";
+import DAConfigForm from "./pages/Master/DA Master/DAConfigForm";
 
 function ThemeController() {
   const location = useLocation()
@@ -148,6 +150,13 @@ function App() {
             <Route path="add" element={<PFConfigForm />} />
             <Route path="edit/:id" element={<PFConfigForm />} />
             <Route path="view/:id" element={<PFConfigForm />} />
+          </Route>
+
+          <Route path="/da">
+            <Route path="master" element={<DAConfigList />} />
+            <Route path="add" element={<DAConfigForm />} />
+            <Route path="edit/:id" element={<DAConfigForm />} />
+            <Route path="view/:id" element={<DAConfigForm />} />
           </Route>
         </Route>
 

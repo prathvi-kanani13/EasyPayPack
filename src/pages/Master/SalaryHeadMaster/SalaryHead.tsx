@@ -313,33 +313,23 @@ export default function SalaryHead() {
                 </div>
 
                 {/* Top Action buttons */}
-                <div className="flex flex-1 justify-end gap-2 ml-2">
-                    {isViewMode ? (
+                {!isViewMode && (
+                    <div className="flex flex-1 justify-end gap-2 ml-2">
                         <Button
                             variant="outline"
                             onClick={() => navigate("/salary-head/master")}
                             className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
                         >
-                            Back
+                            Cancel
                         </Button>
-                    ) : (
-                        <>
-                            <Button
-                                variant="outline"
-                                onClick={() => navigate("/salary-head/master")}
-                                className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                onClick={handleSave}
-                                className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
-                            >
-                                {isEditMode ? "Update" : "Save"}
-                            </Button>
-                        </>
-                    )}
-                </div>
+                        <Button
+                            onClick={handleSave}
+                            className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
+                        >
+                            {isEditMode ? "Update" : "Save"}
+                        </Button>
+                    </div>
+                )}
             </div>
 
             {/* Form Containers: Stacked line by line */}

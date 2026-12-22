@@ -464,11 +464,12 @@ export default function GradeDesignationMaster() {
                             />
                             {search && (
                                 <button
+                                    type="button"
                                     onClick={() => {
                                         setSearch("");
                                         setPageIndex(0);
                                     }}
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer transition-colors"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>

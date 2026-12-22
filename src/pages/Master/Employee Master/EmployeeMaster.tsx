@@ -10,7 +10,7 @@ import { DatePickerInput } from "@/components/DatePickerInput";
 import { DataTable } from "@/components/DataTable";
 import Pagination from "@/components/Pagination";
 import { getCoreRowModel, getPaginationRowModel, useReactTable, type ColumnDef } from "@tanstack/react-table";
-import { ArrowLeft, Edit2, Eye, FileText, Search, Upload, X } from "lucide-react";
+import { ArrowLeft, Edit2, Eye, FileText, Plus, Search, Upload, X } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { useAlert } from "@/context/AlertContext";
 import { ImportDialog } from "@/components/ImportDialog";
@@ -349,8 +349,11 @@ export default function EmployeeMaster() {
                         Export PDF
                         <FileText className="w-4 h-4" />
                     </Button>
-                    <Button className="text-white rounded-sm" onClick={() => navigate("/employee/add")}>
-                        Add Employee
+                    <Button
+                        className="px-4 py-2 rounded-sm text-white text-sm font-medium bg-theme hover:bg-theme/90 cursor-pointer"
+                        onClick={() => navigate("/employee/add")}
+                    >
+                        <Plus /> Add Employee
                     </Button>
                 </div>
             </div>
@@ -532,7 +535,7 @@ export default function EmployeeMaster() {
                                     <button
                                         type="button"
                                         onClick={() => updateDraftFilter("search", "")}
-                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer transition-colors"
                                     >
                                         <X size={16} />
                                     </button>
@@ -547,7 +550,12 @@ export default function EmployeeMaster() {
                                     Filters
                                 </Button>
                                 {hasActiveFilters && (
-                                    <Button type="button" onClick={clearAll} variant="outline" className="gap-2 cursor-pointer">
+                                    <Button
+                                        type="button"
+                                        onClick={clearAll}
+                                        variant="outline"
+                                        className="h-9 px-4 gap-2 cursor-pointer hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/20 transition-colors"
+                                    >
                                         Clear
                                     </Button>
                                 )}

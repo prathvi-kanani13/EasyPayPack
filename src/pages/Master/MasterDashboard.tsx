@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, LayoutGrid, List, WalletCards, BadgeIndianRupee, Briefcase, Users, ShieldCheck, type LucideIcon } from "lucide-react";
+import { ArrowRight, LayoutGrid, List, WalletCards, BadgeIndianRupee, Briefcase, Users, ShieldCheck, Percent, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface EmployeeScreenProps {
@@ -18,6 +18,7 @@ const employeeScreens: EmployeeScreenProps[] = [
     { id: 4, title: "Salary Head Master", path: "/salary-head/master", icon: WalletCards },
     { id: 5, title: "PTAX Master", path: "/ptax/master", icon: WalletCards },
     { id: 6, title: "PF Master", path: "/pf/master", icon: ShieldCheck },
+    { id: 7, title: "DA Master", path: "/da/master", icon: Percent },
 ];
 
 export default function MasterDashboard() {

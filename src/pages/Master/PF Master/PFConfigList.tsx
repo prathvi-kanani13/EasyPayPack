@@ -407,7 +407,7 @@ export default function PFConfigList() {
                                 type="button"
                                 variant="outline"
                                 onClick={handleClearFilters}
-                                className="gap-2 cursor-pointer hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/20 transition-colors"
+                                className="h-9 px-4 gap-2 cursor-pointer hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/20 transition-colors"
                             >
                                 Clear
                             </Button>

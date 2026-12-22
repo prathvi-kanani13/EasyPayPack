@@ -263,7 +263,7 @@ export default function GradeDesignationSlabList() {
                                 <button
                                     type="button"
                                     onClick={() => updateDraftFilter("search", "")}
-                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-red-600 dark:hover:text-red-400 cursor-pointer transition-colors"
                                 >
                                     <X size={16} />
                                 </button>
@@ -312,7 +312,7 @@ export default function GradeDesignationSlabList() {
                                 type="button"
                                 variant="outline"
                                 onClick={handleClearFilters}
-                                className="gap-2 cursor-pointer"
+                                className="h-9 px-4 gap-2 cursor-pointer hover:text-red-600 hover:border-red-300 hover:bg-red-50 dark:hover:text-red-400 dark:hover:border-red-800 dark:hover:bg-red-950/20 transition-colors"
                             >
                                 Clear
                             </Button>

@@ -144,39 +144,28 @@ export default function PFConfigForm() {
                 </div>
 
                 {/* Top Action buttons */}
-                <div className="flex flex-1 justify-end items-center gap-2 ml-2">
-                    {isViewMode ? (
+                {!isViewMode && (
+                    <div className="flex flex-1 justify-end items-center gap-2 ml-2">
                         <Button
                             variant="outline"
                             type="button"
                             onClick={() => navigate("/pf/master")}
                             className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
                         >
-                            Back
+                            Cancel
                         </Button>
-                    ) : (
-                        <>
-                            <Button
-                                variant="outline"
-                                type="button"
-                                onClick={() => navigate("/pf/master")}
-                                className="h-10 text-xs font-bold border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300"
-                            >
-                                Cancel
-                            </Button>
-                            <Button
-                                type="button"
-                                onClick={() => {
-                                    const formEl = document.querySelector("form");
-                                    if (formEl) formEl.requestSubmit();
-                                }}
-                                className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
-                            >
-                                <Save className="w-4 h-4 mr-1" /> {isEditMode ? "Update" : "Save"}
-                            </Button>
-                        </>
-                    )}
-                </div>
+                        <Button
+                            type="button"
+                            onClick={() => {
+                                const formEl = document.querySelector("form");
+                                if (formEl) formEl.requestSubmit();
+                            }}
+                            className="h-10 text-xs font-bold bg-theme hover:bg-theme/90 text-white"
+                        >
+                            <Save className="w-4 h-4 mr-1" /> {isEditMode ? "Update" : "Save"}
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <Formik

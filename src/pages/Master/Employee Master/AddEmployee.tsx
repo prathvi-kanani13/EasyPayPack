@@ -131,30 +131,20 @@ export default function AddEmployee() {
                     </div>
                 </div>
 
-                <div className="flex flex-1 justify-end gap-2">
-                    {isViewMode ? (
+                {!isViewMode && (
+                    <div className="flex flex-1 justify-end gap-2">
                         <Button
                             variant="outline"
                             className="flex items-center gap-2"
                             onClick={() => navigate("/employee/master")}
                         >
-                            Back
+                            Cancel
                         </Button>
-                    ) : (
-                        <>
-                            <Button
-                                variant="outline"
-                                className="flex items-center gap-2"
-                                onClick={() => navigate("/employee/master")}
-                            >
-                                Cancel
-                            </Button>
-                            <Button className="text-white rounded-sm" onClick={handleSave}>
-                                {isEditMode ? "Update" : "Save"}
-                            </Button>
-                        </>
-                    )}
-                </div>
+                        <Button className="text-white rounded-sm" onClick={handleSave}>
+                            {isEditMode ? "Update" : "Save"}
+                        </Button>
+                    </div>
+                )}
             </div>
 
             <Tabs defaultValue="general" value={activeTab} onValueChange={setActiveTab} className="w-full flex flex-col gap-4">
