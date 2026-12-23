@@ -508,6 +508,7 @@ export default function HeadManagementList() {
                                     value={draftFilters.effectiveDate}
                                     onChange={(val) => updateDraftFilter("effectiveDate", val)}
                                     placeholder="Effective Date"
+                                    className="h-9 px-2.5 rounded-lg shadow-none text-xs"
                                 />
 
                                 <Select
@@ -686,7 +687,7 @@ export default function HeadManagementList() {
                                                 valueFormat="MMM-yyyy"
                                                 displayFormat="MMM-yyyy"
                                                 placeholder="Select Effective Month"
-                                                className="w-full h-10"
+                                                className="w-full h-10 px-2.5 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs"
                                             />
                                         </div>
 
@@ -914,7 +915,7 @@ export default function HeadManagementList() {
                                             valueFormat="MMM-yyyy"
                                             displayFormat="MMM-yyyy"
                                             placeholder="Select Month"
-                                            className="w-full h-10"
+                                            className="w-full h-10 px-2.5 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs"
                                         />
                                     </div>
 

@@ -189,7 +189,7 @@ export default function HeadLimitForm() {
                                             onChange={(date) => setFieldValue("effectiveDate", date)}
                                             placeholder="Select Effective Date"
                                             disabled={isViewMode}
-                                            className={`w-full h-10 ${READONLY_CONTROL_CLASS}`}
+                                            className={`w-full h-10 px-2.5 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs ${READONLY_CONTROL_CLASS}`}
                                         />
                                         {touched.effectiveDate && errors.effectiveDate && (
                                             <span className="text-xs text-red-500">{errors.effectiveDate}</span>
