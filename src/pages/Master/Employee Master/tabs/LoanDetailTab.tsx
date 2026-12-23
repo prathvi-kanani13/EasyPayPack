@@ -109,7 +109,7 @@ export default function LoanDetailTab({
             value={row.original.bank || undefined}
             onValueChange={(value) => updateField(row.original.id, "bank", value)}
           >
-            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[160px] text-sm">
               <SelectValue placeholder="Select Bank" />
             </SelectTrigger>
             <SelectContent>
@@ -134,7 +134,7 @@ export default function LoanDetailTab({
             value={row.original.branch || undefined}
             onValueChange={(value) => updateField(row.original.id, "branch", value)}
           >
-            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[160px] text-sm">
               <SelectValue placeholder="Select Branch" />
             </SelectTrigger>
             <SelectContent>
@@ -159,7 +159,7 @@ export default function LoanDetailTab({
             value={row.original.type || undefined}
             onValueChange={(value) => updateField(row.original.id, "type", value)}
           >
-            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[140px] text-sm">
+            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[140px] text-sm">
               <SelectValue placeholder="Select Type" />
             </SelectTrigger>
             <SelectContent>
@@ -212,7 +212,7 @@ export default function LoanDetailTab({
             value={row.original.salaryHead || undefined}
             onValueChange={(value) => updateField(row.original.id, "salaryHead", value)}
           >
-            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[160px] text-sm">
+            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[160px] text-sm">
               <SelectValue placeholder="Select Salary Head" />
             </SelectTrigger>
             <SelectContent>

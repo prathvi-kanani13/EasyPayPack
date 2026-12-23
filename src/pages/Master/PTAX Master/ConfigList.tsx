@@ -318,7 +318,7 @@ export default function ConfigList() {
                         />
 
                         <Select value={draftFilters.branch} onValueChange={(val) => updateDraftFilter("branch", val)}>
-                            <SelectTrigger className="w-40">
+                            <SelectTrigger className="w-40 rounded-lg shadow-none">
                                 <SelectValue placeholder="Branches" />
                             </SelectTrigger>
                             <SelectContent>
@@ -330,7 +330,7 @@ export default function ConfigList() {
                         </Select>
 
                         <Select value={draftFilters.salaryHead} onValueChange={(val) => updateDraftFilter("salaryHead", val)}>
-                            <SelectTrigger className="w-40">
+                            <SelectTrigger className="w-40 rounded-lg shadow-none">
                                 <SelectValue placeholder="Salary Head" />
                             </SelectTrigger>
                             <SelectContent>
@@ -342,7 +342,7 @@ export default function ConfigList() {
                         </Select>
 
                         <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
-                            <SelectTrigger className="w-40">
+                            <SelectTrigger className="w-40 rounded-lg shadow-none">
                                 <SelectValue placeholder="Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -354,7 +354,7 @@ export default function ConfigList() {
                         </Select>
 
                         <Select value={draftFilters.effectiveDate} onValueChange={(val) => updateDraftFilter("effectiveDate", val)}>
-                            <SelectTrigger className="w-40">
+                            <SelectTrigger className="w-40 rounded-lg shadow-none">
                                 <SelectValue placeholder="Effective Date" />
                             </SelectTrigger>
                             <SelectContent>
@@ -406,7 +406,7 @@ export default function ConfigList() {
                     <div className="flex flex-1 items-center gap-2 justify-end">
                         <div className="text-sm text-gray-600">Row Per Page</div>
                         <Select onValueChange={(val) => table.setPageSize(Number(val))} defaultValue="5">
-                            <SelectTrigger className="w-20">
+                            <SelectTrigger className="w-20 rounded-lg shadow-none">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

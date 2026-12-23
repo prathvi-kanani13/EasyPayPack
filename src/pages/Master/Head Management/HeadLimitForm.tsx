@@ -175,7 +175,7 @@ export default function HeadLimitForm() {
                         <Card className="bg-white dark:bg-background border dark:border-slate-800 rounded-sm shadow-sm">
                             <CardContent className="p-4 space-y-6">
                                 <h3 className="text-sm font-bold text-indigo-700 dark:text-indigo-400 uppercase tracking-wider border-b dark:border-slate-800 pb-3">
-                                    1. Head Wise Limit Configuration
+                                    Head Wise Limit Configuration
                                 </h3>
 
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4">
@@ -206,7 +206,7 @@ export default function HeadLimitForm() {
                                             onValueChange={(val) => setFieldValue("branchGrade", val)}
                                             disabled={isViewMode}
                                         >
-                                            <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                            <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                 <SelectValue placeholder="Select Branch / Grade" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -263,7 +263,7 @@ export default function HeadLimitForm() {
                                             onValueChange={(val) => setFieldValue("salaryHead", val)}
                                             disabled={isViewMode}
                                         >
-                                            <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                            <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                 <SelectValue placeholder="Select Salary Head" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -287,7 +287,7 @@ export default function HeadLimitForm() {
                                             onValueChange={(val) => setFieldValue("grade", val)}
                                             disabled={isViewMode}
                                         >
-                                            <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                            <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                 <SelectValue placeholder="Select Grade" />
                                             </SelectTrigger>
                                             <SelectContent>

@@ -314,7 +314,7 @@ export default function PFConfigForm() {
                                                 onValueChange={(val) => setFieldValue("hrCompany", val)}
                                                 disabled={isViewMode}
                                             >
-                                                <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                     <SelectValue placeholder="Select HR Company" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -340,7 +340,7 @@ export default function PFConfigForm() {
                                                 onValueChange={(val) => setFieldValue("accountCompany", val)}
                                                 disabled={isViewMode}
                                             >
-                                                <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                     <SelectValue placeholder="Select Account Company" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -367,7 +367,7 @@ export default function PFConfigForm() {
                                                     onValueChange={(val) => setFieldValue("branch", val)}
                                                     disabled={isViewMode}
                                                 >
-                                                    <SelectTrigger className={`h-10 flex-1 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                    <SelectTrigger size="lg" className={`h-10 flex-1 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                         <SelectValue placeholder="Select Branch" />
                                                     </SelectTrigger>
                                                     <SelectContent>
@@ -432,7 +432,7 @@ export default function PFConfigForm() {
                                                 onValueChange={(val) => setFieldValue("salaryHead", val)}
                                                 disabled={isViewMode}
                                             >
-                                                <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                     <SelectValue placeholder="Select Salary Head" />
                                                 </SelectTrigger>
                                                 <SelectContent>

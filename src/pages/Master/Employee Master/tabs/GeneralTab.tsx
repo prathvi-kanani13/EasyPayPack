@@ -585,7 +585,7 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
                                   onValueChange={(val) => handleFieldChange(field.key, val)}
                                   disabled={readOnly || field.disabled}
                                 >
-                                  <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
+                                  <SelectTrigger className={`w-full rounded-lg shadow-none ${READONLY_CONTROL_CLASS}`}>
                                     <SelectValue placeholder={field.placeholder} />
                                   </SelectTrigger>
                                   <SelectContent>
@@ -703,7 +703,7 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
                         onValueChange={(val) => handleFieldChange(fieldKey, val)}
                         disabled={readOnly}
                       >
-                        <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
+                        <SelectTrigger className={`w-full rounded-lg shadow-none ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder={`Select ${f.label}`} />
                         </SelectTrigger>
                         <SelectContent>
@@ -778,7 +778,7 @@ export default function GeneralTab({ employee, readOnly = false, onEmployeeDraft
                         onValueChange={(val) => handleFieldChange(fieldKey, val)}
                         disabled={readOnly || sameAsCurrent}
                       >
-                        <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`}>
+                        <SelectTrigger className={`w-full rounded-lg shadow-none ${READONLY_CONTROL_CLASS}`}>
                           <SelectValue placeholder={`Select ${f.label}`} />
                         </SelectTrigger>
                         <SelectContent>

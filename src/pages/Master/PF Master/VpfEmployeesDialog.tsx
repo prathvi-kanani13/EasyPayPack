@@ -230,7 +230,7 @@ export function VpfEmployeesDialog({
                             setDraftFilters((prev) => ({ ...prev, branch: val }))
                         }
                     >
-                        <SelectTrigger className="w-36 h-9 text-xs">
+                        <SelectTrigger size="default" className="w-36 h-9 rounded-lg shadow-none text-xs">
                             <SelectValue placeholder="All Branches" />
                         </SelectTrigger>
                         <SelectContent>
@@ -247,7 +247,7 @@ export function VpfEmployeesDialog({
                             setDraftFilters((prev) => ({ ...prev, department: val }))
                         }
                     >
-                        <SelectTrigger className="w-36 h-9 text-xs">
+                        <SelectTrigger size="default" className="w-36 h-9 rounded-lg shadow-none text-xs">
                             <SelectValue placeholder="All Departments" />
                         </SelectTrigger>
                         <SelectContent>
@@ -264,7 +264,7 @@ export function VpfEmployeesDialog({
                             setDraftFilters((prev) => ({ ...prev, designation: val }))
                         }
                     >
-                        <SelectTrigger className="w-40 h-9 text-xs">
+                        <SelectTrigger size="default" className="w-40 h-9 rounded-lg shadow-none text-xs">
                             <SelectValue placeholder="All Designations" />
                         </SelectTrigger>
                         <SelectContent>

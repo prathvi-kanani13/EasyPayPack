@@ -486,7 +486,7 @@ export default function GradeDesignationMaster() {
                                     setPageIndex(0);
                                 }}
                             >
-                                <SelectTrigger className="w-20 h-9 border-slate-200 dark:border-gray-700 bg-transparent">
+                                <SelectTrigger size="default" className="w-20 h-9 rounded-lg shadow-none border-slate-200 dark:border-gray-700 bg-transparent">
                                     <SelectValue placeholder={pageSize.toString()} />
                                 </SelectTrigger>
                                 <SelectContent>

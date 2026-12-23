@@ -206,7 +206,7 @@ export default function NomineesTab({
             value={row.original.relation}
             onValueChange={(val) => handleInputChange(row.original.id, "relation", val)}
           >
-            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[120px]">
+            <SelectTrigger size="default" className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[120px]">
               <SelectValue placeholder="Relation" />
             </SelectTrigger>
             <SelectContent>
@@ -233,7 +233,7 @@ export default function NomineesTab({
             value={row.original.gender}
             onValueChange={(val) => handleInputChange(row.original.id, "gender", val)}
           >
-            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[100px]">
+            <SelectTrigger size="default" className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[100px]">
               <SelectValue placeholder="Gender" />
             </SelectTrigger>
             <SelectContent>
@@ -301,7 +301,7 @@ export default function NomineesTab({
             value={row.original.decFormPrint}
             onValueChange={(val) => handleInputChange(row.original.id, "decFormPrint", val as "Yes" | "No")}
           >
-            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[90px]">
+            <SelectTrigger size="default" className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[90px]">
               <SelectValue placeholder="No" />
             </SelectTrigger>
             <SelectContent>
@@ -403,7 +403,7 @@ export default function NomineesTab({
             value={row.original.bloodGroup}
             onValueChange={(val) => handleInputChange(row.original.id, "bloodGroup", val)}
           >
-            <SelectTrigger className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg min-w-[100px]">
+            <SelectTrigger size="default" className="h-9 w-full border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none min-w-[100px]">
               <SelectValue placeholder="Blood Grp." />
             </SelectTrigger>
             <SelectContent>

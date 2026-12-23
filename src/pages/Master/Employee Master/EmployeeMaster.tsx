@@ -368,7 +368,7 @@ export default function EmployeeMaster() {
                                     Status
                                 </Label>
                                 <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Status" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -383,7 +383,7 @@ export default function EmployeeMaster() {
                                     Department
                                 </Label>
                                 <Select value={draftFilters.department} onValueChange={(val) => updateDraftFilter("department", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Department" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -400,7 +400,7 @@ export default function EmployeeMaster() {
                                     Designation
                                 </Label>
                                 <Select value={draftFilters.designation} onValueChange={(val) => updateDraftFilter("designation", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Designation" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -417,7 +417,7 @@ export default function EmployeeMaster() {
                                     Location
                                 </Label>
                                 <Select value={draftFilters.location} onValueChange={(val) => updateDraftFilter("location", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Location" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -434,7 +434,7 @@ export default function EmployeeMaster() {
                                     Employee Type
                                 </Label>
                                 <Select value={draftFilters.employeeType} onValueChange={(val) => updateDraftFilter("employeeType", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Employee Type" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -462,7 +462,7 @@ export default function EmployeeMaster() {
                                     Reporting Manager
                                 </Label>
                                 <Select value={draftFilters.reportingManager} onValueChange={(val) => updateDraftFilter("reportingManager", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Reporting Manager" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -478,7 +478,7 @@ export default function EmployeeMaster() {
                                     Gender
                                 </Label>
                                 <Select value={draftFilters.gender} onValueChange={(val) => updateDraftFilter("gender", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Gender" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -493,7 +493,7 @@ export default function EmployeeMaster() {
                                     Blood Group
                                 </Label>
                                 <Select value={draftFilters.bloodGroup} onValueChange={(val) => updateDraftFilter("bloodGroup", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Blood Group" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -510,7 +510,7 @@ export default function EmployeeMaster() {
                                     Work Status
                                 </Label>
                                 <Select value={draftFilters.workStatus} onValueChange={(val) => updateDraftFilter("workStatus", val)}>
-                                    <SelectTrigger className="w-full">
+                                    <SelectTrigger className="w-full rounded-lg shadow-none">
                                         <SelectValue placeholder="Select Work Status" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -572,7 +572,7 @@ export default function EmployeeMaster() {
                                 <div className="flex flex-1 items-center gap-2 justify-end">
                                     <div className="text-sm text-gray-600">Row Per Page</div>
                                     <Select onValueChange={(val) => table.setPageSize(Number(val))} defaultValue="5">
-                                        <SelectTrigger className="w-20">
+                                        <SelectTrigger className="w-20 rounded-lg shadow-none">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>

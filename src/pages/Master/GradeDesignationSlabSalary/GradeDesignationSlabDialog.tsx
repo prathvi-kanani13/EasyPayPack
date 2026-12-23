@@ -76,7 +76,7 @@ export default function GradeDesignationSlabDialog({ open, onOpenChange, initial
                                 name="grade"
                                 render={({ field }) => (
                                     <Select value={field.value} onValueChange={field.onChange}>
-                                        <SelectTrigger className="w-full h-9">
+                                        <SelectTrigger size="default" className="w-full h-9 rounded-lg shadow-none">
                                             <SelectValue placeholder="Select Grade" />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -121,7 +121,7 @@ export default function GradeDesignationSlabDialog({ open, onOpenChange, initial
                                 name="status"
                                 render={({ field }) => (
                                     <Select value={field.value} onValueChange={field.onChange}>
-                                        <SelectTrigger className="w-full h-9">
+                                        <SelectTrigger size="default" className="w-full h-9 rounded-lg shadow-none">
                                             <SelectValue placeholder="Select Status" />
                                         </SelectTrigger>
                                         <SelectContent>

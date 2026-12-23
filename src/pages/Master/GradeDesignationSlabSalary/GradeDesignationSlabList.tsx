@@ -272,7 +272,7 @@ export default function GradeDesignationSlabList() {
 
                         {/* Grade Dropdown Filter */}
                         <Select value={draftFilters.grade} onValueChange={(val) => updateDraftFilter("grade", val)}>
-                            <SelectTrigger className="w-35">
+                            <SelectTrigger className="w-35 rounded-lg shadow-none">
                                 <SelectValue placeholder="Grade" />
                             </SelectTrigger>
                             <SelectContent>
@@ -287,7 +287,7 @@ export default function GradeDesignationSlabList() {
 
                         {/* Status Dropdown Filter */}
                         <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
-                            <SelectTrigger className="w-35">
+                            <SelectTrigger className="w-35 rounded-lg shadow-none">
                                 <SelectValue placeholder="Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -323,7 +323,7 @@ export default function GradeDesignationSlabList() {
                     <div className="flex flex-1 items-center gap-2 justify-end">
                         <div className="text-sm text-gray-600">Row Per Page</div>
                         <Select onValueChange={(val) => table.setPageSize(Number(val))} defaultValue="5">
-                            <SelectTrigger className="w-20">
+                            <SelectTrigger className="w-20 rounded-lg shadow-none">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

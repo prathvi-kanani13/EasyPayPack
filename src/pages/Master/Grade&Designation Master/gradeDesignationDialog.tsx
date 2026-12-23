@@ -118,7 +118,7 @@ export default function GradeDesignationDialog({
                   rules={{ required: true }}
                   render={({ field }) => (
                     <Select onValueChange={field.onChange} value={field.value}>
-                      <SelectTrigger className="w-full">
+                      <SelectTrigger className="w-full rounded-lg shadow-none">
                         <SelectValue placeholder="Select Type" />
                       </SelectTrigger>
                       <SelectContent>

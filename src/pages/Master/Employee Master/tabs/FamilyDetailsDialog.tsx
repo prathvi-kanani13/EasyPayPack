@@ -167,7 +167,7 @@ export function FamilyDetailsDialog({ open, onOpenChange, members, onSave }: Fam
                             onValueChange={(value) => updateField(row.original.id, "gender", value)}
                             disabled={!isEditing}
                         >
-                            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[100px]">
+                            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[100px]">
                                 <SelectValue placeholder="Gender" />
                             </SelectTrigger>
                             <SelectContent>
@@ -196,7 +196,7 @@ export function FamilyDetailsDialog({ open, onOpenChange, members, onSave }: Fam
                             onValueChange={(value) => updateField(row.original.id, "relation", value)}
                             disabled={!isEditing}
                         >
-                            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[110px]">
+                            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[110px]">
                                 <SelectValue placeholder="Relation" />
                             </SelectTrigger>
                             <SelectContent>
@@ -241,7 +241,7 @@ export function FamilyDetailsDialog({ open, onOpenChange, members, onSave }: Fam
                             onValueChange={(value) => updateField(row.original.id, "workInBank", value)}
                             disabled={!isEditing}
                         >
-                            <SelectTrigger className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[100px]">
+                            <SelectTrigger size="default" className="w-full h-9 border-[#EAE6F3] dark:border-zinc-800 bg-white dark:bg-zinc-950 text-gray-900 dark:text-white rounded-lg shadow-none disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/50 disabled:text-gray-800 dark:disabled:text-gray-200 disabled:cursor-default min-w-[100px]">
                                 <SelectValue placeholder="No" />
                             </SelectTrigger>
                             <SelectContent>

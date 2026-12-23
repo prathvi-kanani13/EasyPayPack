@@ -185,7 +185,7 @@ export default function SalaryHead() {
                         onValueChange={(val) => updateRow(info.row.original.id, "type", val)}
                         disabled={isViewMode}
                     >
-                        <SelectTrigger className={`h-9 text-xs border-slate-200 dark:border-slate-800 bg-transparent dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                        <SelectTrigger size="default" className={`h-9 rounded-lg shadow-none text-xs border-slate-200 dark:border-slate-800 bg-transparent dark:text-white ${READONLY_CONTROL_CLASS}`}>
                             <SelectValue placeholder="Select" />
                         </SelectTrigger>
                         <SelectContent>
@@ -399,7 +399,7 @@ export default function SalaryHead() {
                                     Cr./Dr.<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
                                 <Select value={crDr} onValueChange={setCrDr} disabled={isViewMode}>
-                                    <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`} size="lg">
+                                    <SelectTrigger className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`} size="lg">
                                         <SelectValue placeholder="Select Cr./Dr." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -428,7 +428,7 @@ export default function SalaryHead() {
                                     Group On<span className="text-red-500 ml-0.5">*</span>
                                 </Label>
                                 <Select value={groupOn} onValueChange={setGroupOn} disabled={isViewMode}>
-                                    <SelectTrigger className={`w-full ${READONLY_CONTROL_CLASS}`} size="lg">
+                                    <SelectTrigger className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`} size="lg">
                                         <SelectValue placeholder="Select Group" />
                                     </SelectTrigger>
                                     <SelectContent>

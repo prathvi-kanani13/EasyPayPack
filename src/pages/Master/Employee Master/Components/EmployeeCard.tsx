@@ -92,7 +92,7 @@ export default function EmployeeCard({
                         <div className="space-y-1.5">
                             <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Gender</Label>
                             <Select value={formData.gender} onValueChange={(val) => handleChange("gender", val)}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full rounded-lg shadow-none">
                                     <SelectValue placeholder="Select Gender" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -105,7 +105,7 @@ export default function EmployeeCard({
                         <div className="space-y-1.5">
                             <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Blood Group</Label>
                             <Select value={formData.bloodGroup} onValueChange={(val) => handleChange("bloodGroup", val)}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full rounded-lg shadow-none">
                                     <SelectValue placeholder="Select Blood Group" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -146,7 +146,7 @@ export default function EmployeeCard({
                     <div className="space-y-1.5">
                         <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Designation</Label>
                         <Select value={formData.designation} onValueChange={(val) => handleChange("designation", val)}>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full rounded-lg shadow-none">
                                 <SelectValue placeholder="Select Designation" />
                             </SelectTrigger>
                             <SelectContent>
@@ -162,7 +162,7 @@ export default function EmployeeCard({
                     <div className="space-y-1.5">
                         <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Department</Label>
                         <Select value={formData.department} onValueChange={(val) => handleChange("department", val)}>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full rounded-lg shadow-none">
                                 <SelectValue placeholder="Select Department" />
                             </SelectTrigger>
                             <SelectContent>
@@ -178,7 +178,7 @@ export default function EmployeeCard({
                         <div className="space-y-1.5">
                             <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Location</Label>
                             <Select value={formData.location} onValueChange={(val) => handleChange("location", val)}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full rounded-lg shadow-none">
                                     <SelectValue placeholder="Select Location" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -192,7 +192,7 @@ export default function EmployeeCard({
                         <div className="space-y-1.5">
                             <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Employee Type</Label>
                             <Select value={formData.employeeType} onValueChange={(val) => handleChange("employeeType", val)}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full rounded-lg shadow-none">
                                     <SelectValue placeholder="Select Type" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -216,7 +216,7 @@ export default function EmployeeCard({
                     <div className="space-y-1.5">
                         <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Reporting Manager</Label>
                         <Select value={formData.reportingManager} onValueChange={(val) => handleChange("reportingManager", val)}>
-                            <SelectTrigger className="w-full">
+                            <SelectTrigger className="w-full rounded-lg shadow-none">
                                 <SelectValue placeholder="Select Manager" />
                             </SelectTrigger>
                             <SelectContent>
@@ -233,7 +233,7 @@ export default function EmployeeCard({
                         <div className="space-y-1.5">
                             <Label className="text-[13px] font-bold text-slate-700 dark:text-slate-300">Work Status</Label>
                             <Select value={formData.workStatus} onValueChange={(val) => handleChange("workStatus", val)}>
-                                <SelectTrigger className="w-full">
+                                <SelectTrigger className="w-full rounded-lg shadow-none">
                                     <SelectValue placeholder="Select Work Status" />
                                 </SelectTrigger>
                                 <SelectContent>

@@ -327,7 +327,7 @@ export default function DAConfigList() {
                         />
 
                         <Select value={draftFilters.status} onValueChange={(val) => updateDraftFilter("status", val)}>
-                            <SelectTrigger className="w-36 h-9">
+                            <SelectTrigger size="default" className="w-36 h-9 rounded-lg shadow-none">
                                 <SelectValue placeholder="Status" />
                             </SelectTrigger>
                             <SelectContent>
@@ -385,7 +385,7 @@ export default function DAConfigList() {
                                 setPageIndex(0);
                             }}
                         >
-                            <SelectTrigger className="w-20 h-9">
+                            <SelectTrigger size="default" className="w-20 h-9 rounded-lg shadow-none">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>

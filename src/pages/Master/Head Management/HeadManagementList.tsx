@@ -514,7 +514,7 @@ export default function HeadManagementList() {
                                     value={draftFilters.salaryHead}
                                     onValueChange={(val) => updateDraftFilter("salaryHead", val)}
                                 >
-                                    <SelectTrigger className="w-40 h-9">
+                                    <SelectTrigger size="default" className="w-40 h-9 rounded-lg shadow-none">
                                         <SelectValue placeholder="Salary Head" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -531,7 +531,7 @@ export default function HeadManagementList() {
                                     value={draftFilters.status}
                                     onValueChange={(val) => updateDraftFilter("status", val)}
                                 >
-                                    <SelectTrigger className="w-32 h-9">
+                                    <SelectTrigger size="default" className="w-32 h-9 rounded-lg shadow-none">
                                         <SelectValue placeholder="Status" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -591,7 +591,7 @@ export default function HeadManagementList() {
                                         setPageIndex(0);
                                     }}
                                 >
-                                    <SelectTrigger className="w-20 h-9">
+                                    <SelectTrigger size="default" className="w-20 h-9 rounded-lg shadow-none">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -638,7 +638,7 @@ export default function HeadManagementList() {
                                                     setInitProcessed(false);
                                                 }}
                                             >
-                                                <SelectTrigger className="w-full h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                                                <SelectTrigger size="lg" className="w-full h-10 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                                                     <SelectValue placeholder="Select Salary Head" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -770,7 +770,7 @@ export default function HeadManagementList() {
                                                             setInitProcessed(false);
                                                         }}
                                                     >
-                                                        <SelectTrigger className="w-full h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                                                        <SelectTrigger size="lg" className="w-full h-10 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                                                             <SelectValue placeholder="Select Grade" />
                                                         </SelectTrigger>
                                                         <SelectContent>
@@ -798,7 +798,7 @@ export default function HeadManagementList() {
                                                             setInitProcessed(false);
                                                         }}
                                                     >
-                                                        <SelectTrigger className="w-full h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                                                        <SelectTrigger size="lg" className="w-full h-10 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                                                             <SelectValue placeholder="Select Designation" />
                                                         </SelectTrigger>
                                                         <SelectContent>
@@ -929,7 +929,7 @@ export default function HeadManagementList() {
                                                 setProcessCompleted(false);
                                             }}
                                         >
-                                            <SelectTrigger className="w-full h-10 border-slate-200 dark:border-slate-800 text-xs dark:text-white">
+                                            <SelectTrigger size="lg" className="w-full h-10 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white">
                                                 <SelectValue placeholder="Select Salary Head" />
                                             </SelectTrigger>
                                             <SelectContent>

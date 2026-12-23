@@ -361,7 +361,7 @@ const PaySlipTab = forwardRef<PaySlipTabHandle, PaySlipTabProps>(function PaySli
                                                 onValueChange={(val) => updateField(field.key as PaySlipStringField, val)}
                                                 disabled={readOnly || field.disabled}
                                             >
-                                                <SelectTrigger className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
+                                                <SelectTrigger className="w-full rounded-lg shadow-none disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
                                                     <SelectValue placeholder={field.placeholder} />
                                                 </SelectTrigger>
                                                 <SelectContent>

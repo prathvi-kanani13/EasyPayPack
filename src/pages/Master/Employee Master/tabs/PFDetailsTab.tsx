@@ -101,7 +101,7 @@ export default function PFDetailsTab({ readOnly = false }: { readOnly?: boolean 
 
                         {field.type === "select" ? (
                             <Select disabled={readOnly}>
-                                <SelectTrigger className="w-full disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
+                                <SelectTrigger className="w-full rounded-lg shadow-none disabled:opacity-100 disabled:bg-[#FAF9FC] dark:disabled:bg-zinc-900/55 disabled:cursor-default">
                                     <SelectValue placeholder={field.placeholder} />
                                 </SelectTrigger>
                                 <SelectContent>

@@ -473,7 +473,7 @@ function EditorControlsPanel({
       <div className="flex items-center justify-between gap-4">
         <Label htmlFor="attachment-type-select" className="text-sm font-medium">Attachment Type</Label>
         <Select value={attachmentType} onValueChange={(val) => setAttachmentType(val as 'signature' | 'photo' | 'document')}>
-          <SelectTrigger id="attachment-type-select" className="w-[180px] cursor-pointer">
+          <SelectTrigger id="attachment-type-select" className="w-[180px] rounded-lg shadow-none cursor-pointer">
             <SelectValue placeholder="Select Type" />
           </SelectTrigger>
           <SelectContent>
@@ -507,7 +507,7 @@ function EditorControlsPanel({
       <div className={`flex items-center justify-between gap-4 ${isDocument ? 'opacity-40 pointer-events-none' : ''}`}>
         <Label htmlFor="dpi-select" className="text-sm font-medium">DPI</Label>
         <Select value={dpi} onValueChange={setDpi}>
-          <SelectTrigger id="dpi-select" className="w-[180px] cursor-pointer">
+          <SelectTrigger id="dpi-select" className="w-[180px] rounded-lg shadow-none cursor-pointer">
             <SelectValue placeholder="Select DPI" />
           </SelectTrigger>
           <SelectContent>
@@ -545,7 +545,7 @@ function EditorControlsPanel({
       <div className={`flex items-center justify-between gap-4 ${isDocument ? 'opacity-40 pointer-events-none' : ''}`}>
         <Label htmlFor="filetype-select" className="text-sm font-medium">File Type</Label>
         <Select value={fileType} onValueChange={setFileType}>
-          <SelectTrigger id="filetype-select" className="w-[180px] cursor-pointer">
+          <SelectTrigger id="filetype-select" className="w-[180px] rounded-lg shadow-none cursor-pointer">
             <SelectValue placeholder="Select File Type" />
           </SelectTrigger>
           <SelectContent>

@@ -237,7 +237,7 @@ export default function DAConfigForm() {
                                                 setFieldValue(`limitDetails.${idx}.grade`, val)
                                             }
                                         >
-                                            <SelectTrigger className={`h-9 min-w-[110px] text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
+                                            <SelectTrigger size="default" className={`h-9 min-w-[110px] rounded-lg shadow-none text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
                                                 <SelectValue placeholder="Grade" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -266,7 +266,7 @@ export default function DAConfigForm() {
                                                 setFieldValue(`limitDetails.${idx}.designation`, val)
                                             }
                                         >
-                                            <SelectTrigger className={`h-9 min-w-[130px] text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
+                                            <SelectTrigger size="default" className={`h-9 min-w-[130px] rounded-lg shadow-none text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
                                                 <SelectValue placeholder="Designation" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -595,7 +595,7 @@ export default function DAConfigForm() {
                                                     }
                                                 }}
                                             >
-                                                <SelectTrigger className={`h-10 w-full border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                <SelectTrigger size="lg" className={`h-10 w-full rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                     <SelectValue placeholder="Select Type" />
                                                 </SelectTrigger>
                                                 <SelectContent>
@@ -632,7 +632,7 @@ export default function DAConfigForm() {
                                                         onValueChange={(val) => setFieldValue("category", val)}
                                                         disabled={isViewMode}
                                                     >
-                                                        <SelectTrigger className={`h-10 flex-1 border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
+                                                        <SelectTrigger size="lg" className={`h-10 flex-1 rounded-lg shadow-none border-slate-200 dark:border-slate-800 text-xs dark:text-white ${READONLY_CONTROL_CLASS}`}>
                                                             <SelectValue placeholder="Select Category" />
                                                         </SelectTrigger>
                                                         <SelectContent>

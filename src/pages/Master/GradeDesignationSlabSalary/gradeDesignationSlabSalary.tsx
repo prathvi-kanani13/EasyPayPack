@@ -363,7 +363,7 @@ export default function GradeDesignationSlabSalary() {
                             Grade <span className="text-red-500">*</span>
                         </label>
                         <Select value={grade} onValueChange={setGrade} disabled={isViewMode}>
-                            <SelectTrigger className={`h-9 w-full text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
+                            <SelectTrigger size="default" className={`h-9 w-full rounded-lg shadow-none text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
                                 <SelectValue placeholder="Select Grade" />
                             </SelectTrigger>
                             <SelectContent>
@@ -400,7 +400,7 @@ export default function GradeDesignationSlabSalary() {
                             onValueChange={(val) => setStatus(val as "Active" | "Inactive")}
                             disabled={isViewMode}
                         >
-                            <SelectTrigger className={`h-9 w-full text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
+                            <SelectTrigger size="default" className={`h-9 w-full rounded-lg shadow-none text-xs border-slate-200 dark:border-slate-800 ${READONLY_CONTROL_CLASS}`}>
                                 <SelectValue placeholder="Select Status" />
                             </SelectTrigger>
                             <SelectContent>
