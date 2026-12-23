@@ -13,6 +13,8 @@ const CommonRoutes: Record<string, string> = {
     "Add PF Configuration": "/pf/add",
     "DA Master": "/da/master",
     "Add DA Configuration": "/da/add",
+    "Head Management": "/head-management/master",
+    "Add Head Wise Limit": "/head-management/add",
     "Letter Management": "/letter-management",
     "Generate Letter": "/letter/generate",
     "Letter Editor": "/letter/editor",

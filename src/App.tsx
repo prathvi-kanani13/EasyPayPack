@@ -29,6 +29,8 @@ import PFConfigList from "./pages/Master/PF Master/PFConfigList";
 import PFConfigForm from "./pages/Master/PF Master/PFConfigForm";
 import DAConfigList from "./pages/Master/DA Master/DAConfigList";
 import DAConfigForm from "./pages/Master/DA Master/DAConfigForm";
+import HeadManagementList from "./pages/Master/Head Management/HeadManagementList";
+import HeadLimitForm from "./pages/Master/Head Management/HeadLimitForm";
 
 function ThemeController() {
   const location = useLocation()
@@ -157,6 +159,13 @@ function App() {
             <Route path="add" element={<DAConfigForm />} />
             <Route path="edit/:id" element={<DAConfigForm />} />
             <Route path="view/:id" element={<DAConfigForm />} />
+          </Route>
+
+          <Route path="/head-management">
+            <Route path="master" element={<HeadManagementList />} />
+            <Route path="add" element={<HeadLimitForm />} />
+            <Route path="edit/:id" element={<HeadLimitForm />} />
+            <Route path="view/:id" element={<HeadLimitForm />} />
           </Route>
         </Route>
 

@@ -76,4 +76,10 @@ export const routes: RouteItem[] = [
   { route: "/da/add", category: 'master', code: 'DAA001', name: 'Add DA Configuration' },
   { route: "/da/edit/:id", category: 'master', code: 'DAE001', name: 'Edit DA Configuration' },
   { route: "/da/view/:id", category: 'master', code: 'DAV001', name: 'View DA Configuration' },
+
+  // Head Management Routes
+  { route: "/head-management/master", category: 'master', code: 'HMM001', name: 'Head Management' },
+  { route: "/head-management/add", category: 'master', code: 'HMA001', name: 'Add Head Wise Limit' },
+  { route: "/head-management/edit/:id", category: 'master', code: 'HME001', name: 'Edit Head Wise Limit' },
+  { route: "/head-management/view/:id", category: 'master', code: 'HMV001', name: 'View Head Wise Limit' },
 ];
